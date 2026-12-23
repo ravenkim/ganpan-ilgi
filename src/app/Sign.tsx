@@ -1,17 +1,29 @@
 import type { SignKind } from "@/lib/sign";
 
-/** 이름으로 그린 간판. '피부과'가 이름 안에 있을 때만 노랗게 칠한다. small은 '진료과목 피부과'가 신고된 곳에만 붙인다. */
-export function Sign({ name, sign, small = false, mini = false }: { name: string; sign: SignKind; small?: boolean; mini?: boolean }) {
-  const lit = sign === "named" || sign === "titled";
-  const [before, ...rest] = lit ? name.split(sign === "titled" ? "피부과 전문의" : "피부과") : [name];
+export const colorOf = (sign: SignKind) => (sign === "named" ? "green" : sign === "titled" ? "yellow" : "white");
+
+/** 이름 글자. '피부과'가 이름 안에 있을 때만 색을 달리한다. small은 '진료과목 피부과'가 신고된 곳에만 붙인다. */
+export function SignName({ name, sign, small = false }: { name: string; sign: SignKind; small?: boolean }) {
+  const at = sign === "named" ? name.indexOf("피부과") : -1;
   return (
-    <span className={`sign${lit ? " lit" : ""}${mini ? " mini" : ""}`} style={{ "--len": Math.max(name.length, 6) } as React.CSSProperties}>
-      <span className="sign-name">
-        {before}
-        {lit && <b>{sign === "titled" ? "피부과 전문의" : "피부과"}</b>}
-        {rest.join("피부과")}
+    <>
+      <span>
+        {at < 0 ? name : <>{name.slice(0, at)}<b>피부과</b>{name.slice(at + 3)}</>}
       </span>
       {small && <small>진료과목 피부과</small>}
-    </span>
+    </>
+  );
+}
+
+/** 벽에 걸린 간판. 그림은 빈 간판이고 이름은 글자로 얹는다. 이름이 바뀌면 불이 다시 켜진다. */
+export function Board({ name, sign, small = false }: { name: string; sign: SignKind; small?: boolean }) {
+  const color = colorOf(sign);
+  return (
+    <div className={`board ${color}`} data-ui>
+      <img key={name} src={`/art/sign-${color}.webp`} width={1600} height={900} alt="" />
+      <p style={{ "--len": Math.max(name.length, 6) } as React.CSSProperties}>
+        <SignName name={name} sign={sign} small={small} />
+      </p>
+    </div>
   );
 }

@@ -5,6 +5,8 @@ AI에게 “우리 동네 피부과 추천해 줘”라고 물으면 이름이 �
 - **○○피부과의원**: 문을 연 의사가 피부과 전문의입니다. 전문의가 연 곳만 과목을 이름 안에 넣을 수 있습니다.
 - **○○의원, 진료과목 피부과**: 피부과를 본다는 뜻입니다. 전문의가 있는지는 이름만으로 알 수 없으니 물어봅니다.
 
+![첫 화면: 초록 간판 ‘피부과의원’과 흰 간판 ‘의원’](docs/home.jpg)
+
 | 지역을 열면 | 흰 간판을 고르면 | AI가 부른 이름을 고르면 |
 |---|---|---|
 | ![광주 화면. 초록 간판과 물어볼 말](docs/region.jpg) | ![진료과목 피부과라고 적힌 흰 간판](docs/white-sign.jpg) | ![셀피부과의원 간판과 신고 자료, 전화 버튼](docs/picked.jpg) |
@@ -106,5 +108,5 @@ src/data/clinics.json      지역별 피부과 신고 자료
 - AI 답: GenRank.com API v2 (출처: GenRank.com)
 - 병의원 자료: 건강보험심사평가원 [전국 병의원 및 약국 현황](https://www.data.go.kr/data/15051059/fileData.do) 2026년 9월, 공공누리 제1유형(출처표시). 피부과를 진료과목으로 신고한 곳만 추려 이름, 주소, 전화, 의사 수, 피부과 전문의 수를 씁니다.
 - 글꼴: [Pretendard](https://github.com/orioncactus/pretendard) (SIL Open Font License 1.1)
-- 사진과 생성 이미지는 쓰지 않았습니다. 간판은 CSS로, 공유 이미지는 HTML로 그렸습니다. 의존성은 Next.js와 React뿐입니다.
+- `public/art/`의 벽과 거리 그림은 FLUX.1-schnell(Apache 2.0)로 만들고, 빈 간판과 불빛은 SVG로 합성했습니다. 실제 장소나 병의원이 아닙니다. 간판 이름은 HTML 글자입니다. 의존성은 Next.js와 React뿐입니다.
 - 코드와 화면은 AI 코딩 도구(Claude Code)로 작성했습니다.
