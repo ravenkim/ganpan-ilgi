@@ -81,6 +81,7 @@ export type Named = {
 export function readAnswers(answers: Answer[], clinics: ClinicRow[], words: string[]) {
   const all = [...new Set(answers.flatMap((a) => a.entities.map((e) => e.name)))].filter(isClinicName);
   const found = new Map<string, Named>();
+  const area = areaCode(clinics);
   for (const ai of all) {
     const row = matchClinic(ai, clinics, words);
     const key = row ? row[0] + row[1] : ai;
@@ -89,7 +90,7 @@ export function readAnswers(answers: Answer[], clinics: ClinicRow[], words: stri
       name: row ? row[0] : ai,
       sign: readSign(row ? row[0] : ai),
       models: [],
-      record: row && { tel: row[2], place: place(row[1]), doctors: row[3], specialists: row[4] },
+      record: row && { tel: phone(row[2], area), place: place(row[1]), doctors: row[3], specialists: row[4] },
       quote: null,
     };
     for (const a of said) {
@@ -107,6 +108,24 @@ export function readAnswers(answers: Answer[], clinics: ClinicRow[], words: stri
     saySign: texts.filter((t) => /(OO|○○|◯◯|00|XX)\s*피부과\s*의원/i.test(t)).length, // 간판 이름으로 가리는 법을 말한 답
     sayCheck: texts.filter((t) => /전문의[^.\n]{0,25}(확인|여부|인지)/.test(t)).length,
   };
+}
+
+/** 그 지역 의원이 쓰는 지역번호. 두 가지가 섞여 쓰이는 곳(고양, 하남)은 빈 값 */
+export function areaCode(clinics: ClinicRow[]): string {
+  const codes = clinics.flatMap((c) => c[2].match(/^(0(?:2|[3-6]\d))-(?!1[5-8]\d\d-)/)?.[1] ?? []);
+  const count = (code: string) => codes.filter((c) => c === code).length;
+  const top = [...new Set(codes)].sort((a, b) => count(b) - count(a))[0];
+  return top && count(top) / codes.length > 0.95 ? top : "";
+}
+
+/** 신고된 전화번호를 걸 수 있는 번호로. '062-1899-0000' → '1899-0000', '375-4550' → '062-375-4550'. 확실하지 않으면 빈 값 */
+export function phone(raw: string, area: string): string {
+  const tel = raw.replace(/\s/g, "");
+  const nationwide = tel.match(/^(?:0\d{1,2}-)?(1[5-8]\d\d-\d{4})/)?.[1];
+  if (nationwide) return nationwide;
+  const [, code, front, back] = tel.match(/^(0\d{1,3})-(\d{3,4})-?(\d{4})/) ?? [];
+  if (code) return `${code}-${front}-${back}`;
+  return area && /^[2-9]\d{2,3}-\d{4}$/.test(tel) ? `${area}-${tel}` : "";
 }
 
 /** '광주광역시 서구 상무대로 773, 4층 (치평동)' → '서구 치평동' */

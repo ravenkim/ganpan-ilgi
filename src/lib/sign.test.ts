@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type ClinicRow, isClinicName, matchClinic, place, readAnswers, readSign, regionWords, specialistQuote } from "./sign.ts";
+import { type ClinicRow, areaCode, isClinicName, matchClinic, phone, place, readAnswers, readSign, regionWords, specialistQuote } from "./sign.ts";
 import { AS_OF, FACTS, REGIONS } from "./regions.ts";
 
 // 이름은 모두 지어낸 것이다
@@ -71,4 +71,18 @@ test("신고 자료 묶음: 지역 72곳, 화면에 쓰는 이름 규칙 숫자"
   const gwangju = REGIONS.find((r) => r.slug === "gwangju")!;
   assert.ok(gwangju.clinics.every((c) => /광주/.test(c[1]))); // 전남 의원이 섞이지 않는다
   assert.equal(place("광주광역시 서구 상무대로 1, 2층 (치평동)"), "서구 치평동");
+});
+
+test("전화번호: 걸 수 있는 번호만 버튼으로 낸다", () => {
+  assert.equal(phone("062-1899-0000", "062"), "1899-0000");
+  assert.equal(phone("1833-9179", "051"), "1833-9179");
+  assert.equal(phone("375-4550", "062"), "062-375-4550");
+  assert.equal(phone("375-4550", ""), "");
+  assert.equal(phone("051-342-1652-3", "051"), "051-342-1652");
+  assert.equal(phone("051-8047726", "051"), "051-804-7726");
+  assert.equal(phone("02-547- 0041", "02"), "02-547-0041");
+  for (const none of ["", "-", "2", "-31"]) assert.equal(phone(none, "02"), "");
+  const area = (slug: string) => areaCode(REGIONS.find((r) => r.slug === slug)!.clinics);
+  assert.deepEqual([area("gwangju"), area("seoul-gangnam"), area("gg-ilsan")], ["062", "02", ""]);
+  for (const r of REGIONS) for (const c of r.clinics) assert.match(phone(c[2], areaCode([c])), /^$|^1[5-8]\d\d-\d{4}$|^0\d{1,3}-\d{3,4}-\d{4}$/);
 });
