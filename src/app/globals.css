@@ -263,7 +263,7 @@ footer p { grid-column: span 4; }
   @supports (animation-timeline: view()) {
     .field:not(.town) > :is(h2, p, .rule, .kinds), .regions dl > div, .week dl > div, .directory li:not(.opened), footer p:not(.mark) { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .lights { view-timeline: --lights; }
-    .lights .on::after { animation: on linear both; animation-timeline: --lights; animation-range: cover 30% cover 42%; }
+    .lights .on::after { animation: on linear both; animation-timeline: --lights; animation-range: entry 40% entry 100%; }
     .mark { overflow: clip; view-timeline: --mark; }
     .mark span { animation: stand linear both; animation-timeline: --mark; animation-range: entry 10% entry 100%; }
     .mark span:nth-child(even) { animation-range: entry 30% entry 110%; }

@@ -134,7 +134,7 @@ export function Reader({ names = [], region = "", asOf, models = {} }: Props) {
             </a>
           )}
           <button type="button" className={record?.tel ? "btn" : "btn main"} onClick={copy}>
-            {copied === question ? "복사했습니다" : "문장 복사"}
+            {copied === question ? "복사됨" : "문장 복사"}
           </button>
         </div>
         {one && (
