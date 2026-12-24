@@ -183,12 +183,12 @@ function Before({ mine, intro }: { mine?: Mine; intro?: string }) {
     if (tube.date === today())
       return (
         <>
-          {tube.name}, 오늘 {Math.round(tube.left * 100)}% 남았다고 적었습니다. 정량을 바르면 {dayText(today(Math.floor(left / (tube.perDay * fullGram(tube.face)))), today())}에 빕니다. <Link href="/#tube" prefetch={false}>고치기</Link>
+          {tube.name}, {tube.left === 1 ? "오늘 뜯은 통입니다." : `오늘 ${Math.round(tube.left * 100)}% 남았다고 적었습니다.`} 정량을 바르면 {dayText(today(Math.floor(left / (tube.perDay * fullGram(tube.face)))), today())}에 빕니다. <Link href="/#tube" prefetch={false}>고치기</Link>
         </>
       );
     return (
       <>
-        {tube.name}, {dayText(tube.date)}에 {Math.round(tube.left * 100)}%였으니 정량을 발랐다면 오늘 {Math.round((left / tube.ml) * 100)}%입니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link>
+        {tube.name}, 정량이면 오늘 {Math.round((left / tube.ml) * 100)}% 남아야 합니다.{mine && ` ${dayText(mine.date)}에는 ${mine.mm}mm를 짰습니다.`} <Link href="/#tube" prefetch={false}>남은 양 재기</Link>
       </>
     );
   }

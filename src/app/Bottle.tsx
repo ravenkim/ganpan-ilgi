@@ -139,7 +139,7 @@ export function Bottle({ items }: { items: Item[] }) {
             {note && <p>{note}</p>}
           </>
         ) : (
-          <p className="answer">{t.ml >= 5 && t.ml <= 500 ? "어제나 그 전에 쓰기 시작한 통만 잴 수 있습니다" : "용량을 5~500ml로 적어 주세요"}</p>
+          <p className="answer">{t.ml >= 5 && t.ml <= 500 ? "오늘 뜯은 통은 며칠 쓴 뒤에 남은 양을 맞추면 잴 수 있습니다" : "용량을 5~500ml로 적어 주세요"}</p>
         )}
       </div>
     </div>
