@@ -33,6 +33,7 @@ const SIZES: [RegExp, string][] = [
   [/손가락 ?(?:한두|1~2) ?마디/, "손가락 한두 마디"],
   [/(?:손가락|검지) ?(?:두|2) ?마디/, "손가락 두 마디"],
   [/(?:손가락|검지) ?(?:한|1) ?마디/, "손가락 한 마디"],
+  [/반 ?스푼/, "반 스푼"],
   [/1 ?(?:cm²|㎠|cm2)당 ?2 ?(?:mg|㎎)/, "1㎠에 2mg"],
 ];
 
@@ -50,6 +51,17 @@ export function doseIn(text: string): Dose | null {
     if (line) return { size, quote: clean(next ? `${line} ${next}` : line) };
   }
   return null;
+}
+
+// '소량씩', '얇게', '한 번에 많이 바르지 마라'고 바르는 법을 이른 말.
+// '얇게 발립니다' 같은 제형 설명, '소량 테스트', 문질러 바르는 선스틱 이야기, 양은 줄이지 말라고 덧붙인 답은 세지 않는다.
+const THIN = /소량씩|소량을 (?:여러|나눠|나누어|두 번|얼굴)|소량 레이어링|얇게 (?:펴 ?바|펴서|펼쳐|나눠|나누어|여러|겹쳐|두드)|(?:한 ?번에|한꺼번에)(?: 너무)? (?:많이|많은 양|두껍게)/;
+const NOT_THIN = /테스트|시험|패치|스틱|느낌을 선호|줄이기보다|충분한 양/;
+
+/** 얇게 바르라고 이른 첫 문장. 없으면 null. */
+export function thinIn(text: string): string | null {
+  const line = plain(text).split(/\n|(?<=[.!?。])\s+/).find((l) => THIN.test(l) && !NOT_THIN.test(l));
+  return line ? clean(line) : null;
 }
 
 export const saysSpf = (text: string) => /SPF/i.test(text);
@@ -99,3 +111,9 @@ export function productsIn(answers: { slug: string; responses: AiAnswer[] }[]): 
     }
   return [...found].map(([slug, p]) => ({ slug, name: p.name, ais: [...p.ais], asked: [...p.asked], spf: top(p.spf), ml: top(p.ml), form: /스프레이|미스트|쿠션|파우더|spray|mist|cushion|powder/i.test(p.name) ? "other" : /스틱|stick/i.test(p.name) ? "stick" : "cream" }));
 }
+
+/** 답 원문마다 SPF, 바를 양, 얇게 바르라는 말이 있는지 */
+export const saidIn = (answers: { slug: string; responses: AiAnswer[] }[]) =>
+  answers.flatMap(({ slug, responses }) =>
+    responses.flatMap(({ model_id, response_text: text, entities }) => (text ? [{ slug, ai: aiName(model_id), spf: saysSpf(text), dose: doseIn(text), thin: thinIn(text), names: entities }] : [])),
+  );

@@ -1,10 +1,11 @@
-/** 답 한 편이 점 하나. 앞에서부터 lit개가 노랗다. */
-export function Dots({ total, lit, label }: { total: number; lit: number; label: string }) {
+/** 답 한 편이 점 하나. 앞에서부터 lit개는 노랗고 그다음 thin개는 희다. */
+export function Dots({ total, lit, thin, label }: { total: number; lit: number; thin: number; label: string }) {
   const cols = 31, rows = Math.ceil(total / cols);
   const path = (from: number, to: number, r: number) => Array.from({ length: to - from }, (_, k) => `M${((from + k) % cols) * 10 + 5 - r} ${Math.floor((from + k) / cols) * 10 + 5}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`).join("");
   return (
     <svg className="dots" viewBox={`0 0 ${cols * 10} ${rows * 10}`} role="img" aria-label={label}>
-      <path d={path(lit, total, 2.6)} className="off" />
+      <path d={path(lit + thin, total, 2.6)} className="off" />
+      <path d={path(lit, lit + thin, 4.4)} className="thin" />
       <path d={path(0, lit, 4.4)} className="lit" />
     </svg>
   );

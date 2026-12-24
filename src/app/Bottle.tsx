@@ -2,11 +2,11 @@
 // 지금 쓰는 통으로 재기: 줄어든 양과 지난 날로 한 번에 바른 양을 거꾸로 구한다.
 import { useEffect, useState } from "react";
 import { FACE_CM2, type Face, daysOf, fullGram, gramPerUse, mmOf, spfAt, spfText } from "@/lib/dose";
+import { saveCalendar } from "@/lib/ics";
 import { Cream } from "./Cream";
+import type { Item } from "./Plan";
 import { useScale } from "./Scale";
 import { type Tube, dayText, daysBetween, today, useSaved } from "./store";
-
-type Item = { name: string; ml: number; spf: number | null };
 
 export function Bottle({ items }: { items: Item[] }) {
   const [saved, save] = useSaved<Tube>("tube");
@@ -33,15 +33,7 @@ export function Bottle({ items }: { items: Item[] }) {
   const more = Math.floor((t.ml * t.left) / (full * t.perDay)); // 오늘부터 정량으로
   const empty = t.opened ? today(more) : "";
 
-  function calendar() {
-    const day = empty.replaceAll("-", "");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//obaekwon//KO", "BEGIN:VEVENT", `UID:${Date.now()}@obaekwon`, `DTSTAMP:${now.replaceAll("-", "")}T000000Z`, `DTSTART;VALUE=DATE:${day}`, `SUMMARY:${t.name} 다 써야 하는 날`, `DESCRIPTION:이날까지 통이 비지 않았다면 정량보다 덜 바른 것입니다.`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-    a.download = "suncream.ics";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
+  const calendar = () => saveCalendar([{ day: empty, title: `${t.name} 다 써야 하는 날`, note: "이날까지 통이 비지 않았다면 정량보다 덜 바른 것입니다." }]);
 
   return (
     <div className="bottle">
@@ -124,7 +116,7 @@ export function Bottle({ items }: { items: Item[] }) {
             </p>
             {t.left > 0 && empty && (
               <p>
-                오늘부터 정량을 바르면 <b>{dayText(empty)}</b>에 다 씁니다.
+                오늘부터 정량을 바르면 <b>{dayText(empty, now)}</b>에 다 씁니다.
               </p>
             )}
             <div className="do">

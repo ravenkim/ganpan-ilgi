@@ -11,6 +11,9 @@ export const fullGram = (face: Face) => (FACE_CM2[face] * TEST_MG) / 1000;
 export const partOf = (mm: number) => (mm / COIN_MM) ** 2;
 export const mmOf = (part: number) => COIN_MM * Math.sqrt(part);
 
+/** 지름 mm로 몇 번 짜야 동전 하나 넓이가 되는지 */
+export const timesOf = (mm: number) => Math.max(1, Math.round(1 / partOf(mm)));
+
 export type Range = { low: number; high: number };
 
 /**

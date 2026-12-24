@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { daysOf, fullGram, mmOf, partOf, spfLabel, spfLeft } from "@/lib/dose";
+import { fullGram, mmOf, partOf, spfLabel, spfLeft, timesOf } from "@/lib/dose";
 import { Cream } from "./Cream";
+import { type Item, Plan } from "./Plan";
 import { Calibrate, useScale } from "./Scale";
 import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
 
@@ -11,19 +12,17 @@ const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 �
 const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
 
-/** '7분의 1', '절반', '1.2배' */
-const shareText = (part: number) => (part >= 1.05 ? `${part.toFixed(1)}배` : part >= 0.95 ? "그대로" : part >= 0.67 ? `10분의 ${Math.round(part * 10)}` : part >= 0.45 ? "절반" : `${Math.round(1 / part)}분의 1`);
+type Props = { title: ReactNode; intro?: string; name?: string; spf?: number | null; ml?: number; received?: number; items?: Item[] };
 
-type Props = { title: ReactNode; intro?: string; name?: string; spf?: number | null; ml?: number; received?: number };
-
-export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received }: Props) {
+export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received, items }: Props) {
   const spf = known ?? 50; // 답에 SPF가 없던 제품
   const [part, setPart] = useState(0);
   const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done">("idle");
   const [sent, setSent] = useState("");
-  const [mine, saveMine] = useSaved<Mine>("mine");
+  const [log, saveLog] = useSaved<Mine[]>("log");
   const [scale] = useScale();
   const now = useRef(0);
+  const before = (log ?? []).filter((d) => d.date !== today()); // 하루에 하나만 남긴다
   const running = mode === "hold" || mode === "auto";
 
   // 누르는 동안 한 프레임씩 짠다
@@ -58,7 +57,7 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
     if (!running) return;
     if (mode === "auto") navigator.vibrate?.(30);
     // 동전까지 채워 본 것은 내 양이 아니므로 직접 짠 것만 남긴다
-    else if (mmOf(now.current) >= LEAST) saveMine({ mm: Math.round(mmOf(now.current)), date: today() });
+    else if (mmOf(now.current) >= LEAST) saveLog([...before, { mm: Math.round(mmOf(now.current)), date: today() }].slice(-7));
     setPart(now.current);
     setMode("done");
   }
@@ -87,14 +86,15 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
   const range = spfLeft(spf, part);
   const enough = part >= 0.95;
   const small = mm < LEAST;
-  const days = daysOf(ml, fullGram("여성") * partOf(mm));
+  const last = before.at(-1), grew = last ? mm - last.mm : 0;
   const result = small
     ? `아직 ${mm}mm입니다. 평소만큼 나올 때까지 누르고 계세요.`
     : enough
-    ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다. ${ml}ml 한 통이 ${daysOf(ml, fullGram("남성"))}~${daysOf(ml, fullGram("여성"))}일이면 빕니다.`
-    : `지름 ${mm}mm, 500원 동전의 ${shareText(partOf(mm))}(${(fullGram("여성") * partOf(mm)).toFixed(2)}g)입니다.`;
+      ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다.`
+      : `지름 ${mm}mm(${last && grew ? `${dayText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). 지금처럼 ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
 
   return (
+    <>
     <section className={`squeeze ${mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
       <div className="body">
         <h1>{title}</h1>
@@ -116,7 +116,7 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !enough && <> <Link href="/#products" prefetch={false}>{`한 통이 ${days > 730 ? "2년 넘게" : `${days}일`} 갑니다`}</Link></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} intro={intro} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} />}
         </p>
         <button
           type="button"
@@ -169,11 +169,13 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
         </div>
       </div>
     </section>
+    <Plan items={items} first={name ? { name, ml, spf: known } : undefined} />
+    </>
   );
 }
 
 /** 짜기 전에 보이는 한 줄: 다시 온 사람에게는 지난번 것을 */
-function Before({ mine, intro }: { mine: Mine | null; intro?: string }) {
+function Before({ mine, intro }: { mine?: Mine; intro?: string }) {
   const [tube] = useSaved<Tube>("tube");
   if (tube) {
     const used = daysBetween(tube.date, today()) * tube.perDay * fullGram(tube.face);
@@ -181,7 +183,7 @@ function Before({ mine, intro }: { mine: Mine | null; intro?: string }) {
     if (tube.date === today())
       return (
         <>
-          {tube.name}, 오늘 {Math.round(tube.left * 100)}% 남았다고 적었습니다. 정량을 바르면 {dayText(today(Math.floor(left / (tube.perDay * fullGram(tube.face)))))}에 빕니다. <Link href="/#tube" prefetch={false}>고치기</Link>
+          {tube.name}, 오늘 {Math.round(tube.left * 100)}% 남았다고 적었습니다. 정량을 바르면 {dayText(today(Math.floor(left / (tube.perDay * fullGram(tube.face)))), today())}에 빕니다. <Link href="/#tube" prefetch={false}>고치기</Link>
         </>
       );
     return (

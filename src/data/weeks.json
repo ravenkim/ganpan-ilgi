@@ -1,8 +1,17 @@
 [
  {
   "week": "2026-10-25",
-  "answers": 64,
   "spf": 46,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
@@ -40,12 +49,53 @@
     "size": "손가락 두 마디",
     "quote": "손가락 두 마디 정도 넉넉히"
    }
+  ],
+  "thins": [
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "quote": "선크림을 바를 때는 소량씩 여러 번 나누어 바르고, 문지르기보다 가볍게 두드리며 흡수시키는 것이 밀림 현상을 줄이는 데 도움이 됩니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-oily-skin",
+    "quote": "소량씩 여러 번 나누어 흡수시키기"
+   },
+   {
+    "ai": "ChatGPT",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "다만 피부톤이나 바르는 양에 따라 밝아 보일 수 있으니 처음엔 소량씩 펴 발라보세요."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "소량씩 나눌 것: 한 번에 많은 양을 문질러 바르면 백탁이 생기기 쉬우므로, 손가락으로 조금씩 덜어 피부에 톡톡 두드리듯 흡수시켜 주세요."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "바를 때 슥슥 얇게 펴 바르면 백탁이 심하지 않고 깔끔하게 밀착됩니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "무기자차 선크림은 백탁이 생길 수 있으나, 최근에는 입자를 잘게 만든 제품이 많아 예전만큼 심하지 않으며, 얇게 나누어 두드려 바르면 백탁을 줄일 수 있습니다."
+   }
   ]
  },
  {
   "week": "2026-11-01",
-  "answers": 63,
   "spf": 46,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 7,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Claude",
@@ -77,12 +127,53 @@
     "size": "손가락 두 개 길이",
     "quote": "선크림을 바를 때는 아침 스킨케어의 마지막 단계로 사용하며, 얼굴과 목에는 검지와 중지 두 손가락 길이만큼 넉넉하게 바르는 것이 중요합니다."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "소량씩 레이어링: 한 번에 너무 많은 양을 바르기보다 얇게 펼쳐 바르고 톡톡 두드려 흡수시키는 것이 자극을 줄여줍니다."
+   },
+   {
+    "ai": "Claude",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "한 번에 많이 바르기보다 소량씩 얇게 펴서 바르면 얼룩 없이 자연스럽게 발리는 경우가 많습니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "바르는 방법: 톤업 선크림은 한 번에 많이 바르면 양 조절이 어려울 수 있으니, 소량씩 손가락으로 톡톡 얇게 레이어링하듯 레이어드해 바르면 훨씬 자연스럽게 밀착됩니다."
+   },
+   {
+    "ai": "Claude",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "바르기 전 보습제를 충분히 흡수시키고, 얇게 여러 번 나눠 바르면 백탁이 덜 보입니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "소량씩 두드려 발라주기: 한 번에 많이 문질러 바르기보다, 소량을 얼굴 전체에 콕콕 찍어놓고 토닥토닥 두드려 흡수시키면 백탁 현상과 뭉침을 방지할 수 있습니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "한 번에 많이 바르지 말고 소량 레이어링"
+   }
   ]
  },
  {
   "week": "2026-11-08",
-  "answers": 64,
   "spf": 47,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
@@ -96,12 +187,48 @@
     "size": "손가락 한 마디",
     "quote": "가장 중요한 점: 선크림은 어떤 제품을 쓰느냐보다 충분한 양(검지 한 마디 이상)을 바르고 주기적으로 덧바르는 것이 자외선 차단 효과를 제대로 내는 핵심입니다."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-oily-skin",
+    "quote": "소량씩 여러 번 나누어 바르기"
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "바르는 방법: 톤업 선크림은 한 번에 많은 양을 문질러 바르기보다, 적은 양을 얼굴 전체에 콕콕 찍어둔 뒤 손가락이나 스펀지로 톡톡 두드려 흡수시키면 훨씬 더 들뜸 없이 자연스럽게 밀착됩니다."
+   },
+   {
+    "ai": "네이버 AI탭",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "특히 ‘백탁 없음’이라는 광고 표현은 피부색과 바르는 양에 따라 달라질 수 있으므로, 얇게 펴 바른 뒤 경계와 들뜸을 확인하는 것이 중요해요."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "소량씩 레이어링하기: 한 번에 많은 양을 바르면 무기자차가 뭉치면서 백탁이 심해보일 수 있습니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "소량을 여러 번 나눠 바르기 → 한 번에 많이 바르면 백탁이 심해짐"
+   }
   ]
  },
  {
   "week": "2026-11-15",
-  "answers": 64,
   "spf": 44,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Copilot",
@@ -115,25 +242,108 @@
     "size": "500원 동전",
     "quote": "한 번에 많이 바르지 않기: 500원 동전 크기만큼을 얼굴 전체에 한 번에 바르면 백탁이 생기기 쉽습니다. 반씩 나눠서 2~3회 레이어링해 주세요."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "무기자차 선크림은 성분 특성상 약간의 백탁 현상(하얗게 뜨는 현상)이 있을 수 있으므로, 소량씩 2~3번에 걸쳐 얇게 펴 발라주면 자연스럽게 밀착됩니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "백탁이 싫다면 소량 레이어링이 깔끔함"
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "얇게 여러 번 펴 바르면 뭉침 없이 자연스러운 톤업 연출 가능"
+   },
+   {
+    "ai": "Claude",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "얇게 펴 바르고 충분히 흡수시키면 완화됩니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "무기자차는 한 번에 많은 양을 바르면 백탁이 도드라질 수 있습니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "무기자차 특유의 백탁이 걱정된다면, 적당량을 덜어 얇게 여러 번 두드려 바르는 것이 도움이 될 수 있습니다."
+   }
   ]
  },
  {
   "week": "2026-11-22",
-  "answers": 64,
   "spf": 42,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
     "slug": "sunscreens-offer-value-money-ko",
     "size": "500원 동전",
     "quote": "선크림은 외출 30분 전 500원 동전 크기만큼 듬뿍 발라야 효과가 좋고, 몇 시간마다 덧발라야 하기 때문에 '용량'을 꼭 확인하는 것이 좋습니다."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "beauty-suncare-best-tone-up",
+    "size": "반 스푼",
+    "quote": "양조절: 한 번에 많이 바르지 말고 반 스푼 정도 양을 2번에 나누어 얇게 레이어링해야 뭉침 없이 자연스럽습니다."
+   }
+  ],
+  "thins": [
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "백탁이 걱정되면 한 번에 두껍게 바르기보다 여러 번 나누어 바릅니다."
+   },
+   {
+    "ai": "Google AI 개요",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "다만 붉은기 커버력은 약하고 양이 많으면 밀릴 수 있어 얇게 펴 바르는 편이 좋습니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "무기자차는 한 번에 많은 양을 바르면 백탁이 도드라질 수 있으므로, 소량씩 나누어 얇게 톡톡 두드리듯 흡수시켜 주면 백탁을 훨씬 더 줄일 수 있습니다."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "한꺼번에 많은 양을 바르기보다 소량씩 2~3번에 나누어 톡톡 두드리듯 흡수시켜 주시면 백탁과 밀림 현상을 훨씬 줄일 수 있습니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "선크림을 바를 때 소량씩 얇게 펴 바르고 두드려 흡수시키면 밀착력을 높이고 백탁을 줄일 수 있습니다."
    }
   ]
  },
  {
   "week": "2026-11-29",
-  "answers": 64,
   "spf": 42,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Copilot": 8,
+   "Google AI 모드": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "네이버 AI 브리핑",
@@ -141,12 +351,46 @@
     "size": "손가락 한 마디",
     "quote": "사용 습관: 선크림은 외출 30분 전에 얼굴과 목 등 노출 부위에 검지 한 마디 양만큼 충분히 바르고, 야외 활동 시에는 2 ~ 3시간마다 덧발라 주는 것이 중요합니다."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "도포 습관 고려(얇게 여러 번 레이어링)"
+   },
+   {
+    "ai": "Claude",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "백탁을 줄이려면 소량씩 여러 번 나누어 바르는 방법이 도움이 됩니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-tone-up",
+    "quote": "톤업 선크림은 얇게 펴 바를수록 자연스러움이 유지돼요"
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "무기자차 중에서는 발림성이 부드러운 편에 속하지만, 매트·보송 쪽 제형이므로 기초 스킨케어를 잘 채워준 뒤 소량씩 얇게 펴 바르는 것을 추천합니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "선크림을 바를 때는 기초 케어가 충분히 흡수된 후, 소량씩 나누어 얇게 펴 바르고 두드려 밀착시키는 것이 중요합니다."
+   }
   ]
  },
  {
   "week": "2026-12-06",
-  "answers": 48,
   "spf": 34,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
@@ -154,12 +398,31 @@
     "size": "500원 동전",
     "quote": "양이 너무 많으면 무너집니다: 한 번에 많은 양을 바르기보다, 정량(500원 동전 크기)을 바를 때 반씩 나누어서 톡톡 두드리며 레이어링 흡수시켜 주면 밀림과 번들거림을 줄일 수 있습니다."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "한 번에 많이 바르지 않기: 무기자차를 손에 듬뿍 짜서 한 번에 바르면 백탁이 극대화됩니다."
+   },
+   {
+    "ai": "Google AI 개요",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "한 번에 많이 바르지 않기: 소량을 나눠 바르며 얇게 밀착시켜야 하얗게 들뜨는 현상이 줄어듭니다."
+   }
   ]
  },
  {
   "week": "2026-12-13",
-  "answers": 48,
   "spf": 33,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
@@ -179,18 +442,59 @@
     "size": "500원 동전",
     "quote": "얼굴 기준으로 500원 동전 크기 정도를 권장하는 경우가 많습니다."
    }
+  ],
+  "thins": [
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "한 번에 많은 양을 바르기보다 소량씩 덜어 2~3번에 걸쳐 얇게 겹쳐 바르기"
+   },
+   {
+    "ai": "ChatGPT",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "처음엔 소량씩 나눠 펴 바르고, 충분히 흡수된 뒤 덧바르면 하얗게 뭉치는 걸 줄이는 데 도움이 됩니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "백탁을 최소화하려면 적당량을 얇게 나누어 톡톡 두드려 밀착시키는 것이 도움이 될 수 있습니다."
+   }
   ]
  },
  {
   "week": "2026-12-20",
-  "answers": 48,
   "spf": 37,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
   "doses": [
    {
     "ai": "Gemini",
     "slug": "beauty-suncare-best-physical-chemical",
     "size": "동전",
     "quote": "동전 크기만큼의 양을 2~3번에 나누어 얇게 레이어드하듯 톡톡 두드려 흡수시키면 백탁 현상을 훨씬 줄이고 밀착력을 높일 수 있습니다."
+   }
+  ],
+  "thins": [
+   {
+    "ai": "Google AI 개요",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "quote": "자외선 차단 기준: 일상·야외 모두 SPF 50+ / PA++++ 혹은 광범위 차단(Broad-spectrum) 표기를 우선 확인하고, 뻑뻑하게 문지르지 말고 얇게 나눠 바르는 편이 자극이 적습니다."
+   },
+   {
+    "ai": "ChatGPT",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "처음엔 소량을 두 번 나눠 펴 발라 보세요."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "제품을 얇게 여러 번 나누어 바르고 두드려 흡수시키면 백탁 걱정 없이 자연스러운 피부 표현을 할 수 있습니다."
    }
   ]
  }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { countAll } from "@/lib/count";
+import { type Said, countAll } from "@/lib/count";
 import { COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
 import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
 import { SOURCES } from "@/lib/sources";
@@ -14,33 +14,51 @@ export const revalidate = 3600; // 새 측정 주가 확정되면 한 시간 안
 
 export default async function Home() {
   const { data, why } = await tryWeek(true);
-  const all = countAll(data);
+  const all = countAll(data?.rows);
   const tubes = data?.products.filter((p) => p.ml && p.form === "cream") ?? [];
-  const many = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것부터 보인다
+  const named = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것
+  const many = named.slice(0, 6); // 휴대폰에서 길어지지 않게 가나다순 여섯 개만 펴 둔다
   const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
-  const now = data && { said: data.said.length, dose: data.said.filter((s) => s.dose).length };
+  const list = tubes.map(({ name, ml, spf }) => ({ name, ml: ml!, spf }));
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={`GenRank.com이 모은 AI 답 ${all.answers}편 중 얼마나 바를지 말한 답은 ${all.doses.length}편입니다.`} />
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={`GenRank.com의 AI 답 ${all.answers}편 중 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라는 답 ${all.thins.length}편`} items={list} />
 
       <section className="night" id="ai">
         <div className="count">
           <h2>
-            AI 답 {all.answers}편 중 {all.doses.length}편만 얼마나 바를지 말했습니다
+            AI는 얼마나 바르라는 말보다 얇게 바르라는 말을 더 했습니다
           </h2>
-          <Dots total={all.answers} lit={all.doses.length} label={`AI 답 ${all.answers}편 가운데 ${all.doses.length}편만 바를 양을 말함`} />
+          <Dots total={all.answers} lit={all.doses.length} thin={all.thins.length} label={`AI 답 ${all.answers}편 가운데 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라고만 한 답 ${all.thins.length}편`} />
           <p className="lead">
-            {weekLabel(all.from)}부터 {weekLabel(all.to)}까지 {all.weeks}주 동안 GenRank.com이 선크림을 물어 받은 AI 답 {all.answers}편입니다. {all.spf}편이 SPF를 적었고, 얼굴에 바를 양을 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다.
-            {now && ` 이번 주는 ${now.said}편 중 ${now.dose}편입니다.`}{" "}
-            출처:{" "}
+            {weekLabel(all.from)}부터 {weekLabel(all.to)}까지 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편입니다. {all.spf}편이 SPF를 적었지만, 그 SPF가 나오게 얼마나 바를지 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다. 흰 점 {all.thins.length}편은 양은 말하지 않고 소량씩, 얇게, 한 번에 많이 바르지 말라고 했습니다. 출처:{" "}
             <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
               GenRank.com 선케어
             </a>
           </p>
         </div>
+        <table className="ais">
+          <caption>얼마나 바를지 한 번도 말하지 않은 AI가 {all.ais.filter((a) => !a.doses).length}곳입니다</caption>
+          <thead>
+            <tr>
+              <th scope="col">{all.weeks}주 합계</th>
+              <th scope="col">답</th>
+              <th scope="col">양을 말한 답</th>
+            </tr>
+          </thead>
+          <tbody>
+            {all.ais.map((a) => (
+              <tr key={a.ai}>
+                <th scope="row">{a.ai}</th>
+                <td>{a.answers}편</td>
+                <td>{a.doses}편</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <div className="quotes">
-          <h3>말한 {all.doses.length}편 중 {all.sizes[0][1]}편은 {all.sizes[0][0]}, 나머지는 제각각입니다</h3>
+          <h3>얼마나 바를지 말한 {all.doses.length}편. {all.sizes[0][1]}편은 {all.sizes[0][0]}, 나머지는 제각각입니다</h3>
           <p className="sizes">
             {all.sizes.map(([size, n]) => (
               <span key={size}>
@@ -48,33 +66,42 @@ export default async function Home() {
               </span>
             ))}
           </p>
-          <Quotes list={all.doses.slice(0, 4)} />
+          <Quotes list={all.doses.slice(0, 2)} />
           <details>
-            <summary>나머지 {all.doses.length - 4}편 보기</summary>
-            <Quotes list={all.doses.slice(4)} />
+            <summary>나머지 {all.doses.length - 2}편 보기</summary>
+            <Quotes list={all.doses.slice(2)} />
+          </details>
+        </div>
+        <div className="quotes">
+          <h3>얇게 바르라고 한 {all.thins.length}편. 나눠 발라도 되지만, 합쳐서 얼마인지는 적지 않았습니다</h3>
+          <details>
+            <summary>{all.thins.length}편의 문장 보기</summary>
+            <Quotes list={all.thins} />
           </details>
         </div>
       </section>
 
       <section className="sky" id="tube">
-        <h2>지금 쓰는 통으로 거꾸로 재기</h2>
+        <h2>쓰던 통이 있으면 거꾸로 재기</h2>
         <p className="lead">언제 뜯었고 얼마나 남았는지만 알면, 그동안 한 번에 몇 g을 발랐는지 나옵니다.</p>
-        <Bottle items={tubes.map(({ name, ml, spf }) => ({ name, ml: ml!, spf }))} />
+        <Bottle items={list} />
       </section>
 
       <section className="white" id="products">
         <h2>이번 주 AI가 권한 선크림, 며칠이면 비어야 하나</h2>
-        {data ? (
+        {data && !data.products.length ? (
+          <p className="lead" role="status">{weekLabel(data.week)} AI 답에는 선크림 제품이 나오지 않았습니다. 다음 측정은 일요일입니다.</p>
+        ) : data ? (
           <>
             <p className="lead">
-              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수이고, 순서는 가나다순입니다. 출처:{" "}
+              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {named.length}개 가운데 가나다순으로 앞의 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수입니다. 출처:{" "}
               <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
                 GenRank.com 선케어
               </a>
             </p>
             <Products list={many} />
             <details>
-              <summary>한 곳만 말했거나 용량을 모르는 제품, 선스틱과 스프레이까지 {rest.length}개 더 보기</summary>
+              <summary>선스틱과 스프레이까지 나머지 {rest.length}개 모두 보기</summary>
               <Products list={rest} />
             </details>
           </>
@@ -140,23 +167,25 @@ export default async function Home() {
             </tbody>
           </table>
         </div>
-        <h3>근거</h3>
-        <ul className="sources">
-          {SOURCES.map((s) => (
-            <li key={s.id}>
-              {s.what}.{" "}
-              <a href={s.url} target="_blank" rel="noreferrer">
-                {s.by}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <details>
+          <summary>근거로 쓴 논문과 정부 자료 {SOURCES.length}개</summary>
+          <ul className="sources">
+            {SOURCES.map((s) => (
+              <li key={s.id}>
+                {s.what}.{" "}
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  {s.by}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
     </>
   );
 }
 
-function Quotes({ list }: { list: ReturnType<typeof countAll>["doses"] }) {
+function Quotes({ list }: { list: Said[] }) {
   return (
     <ul>
       {list.map((d) => (

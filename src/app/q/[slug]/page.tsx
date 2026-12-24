@@ -27,14 +27,18 @@ export default async function QuestionPage({ params }: Props) {
   const { data, why } = await tryWeek();
   const said = data?.said.filter((s) => s.slug === q.slug) ?? [];
   const list = data?.products.filter((p) => p.asked.includes(q.slug)) ?? [];
-  const all = countAll(data);
+  const all = countAll(data?.rows);
   const past = all.doses.filter((d) => d.slug === q.slug);
 
   return (
     <>
       <section className="night ask">
         <h1>{q.text}</h1>
-        {data ? (
+        {data && !said.length ? (
+          <p className="lead" role="status">
+            {weekLabel(data.week)}에는 이 질문의 AI 답이 없습니다. 아래에서 지난 답을 볼 수 있습니다.
+          </p>
+        ) : data ? (
           <>
             <p className="lead">
               {weekLabel(data.week)}, 같은 질문에 AI가 준 답 {said.length}편입니다. 얼굴에 바를 양을 말한 답은 {said.filter((s) => s.dose).length}편입니다. 출처:{" "}
@@ -71,10 +75,10 @@ export default async function QuestionPage({ params }: Props) {
         </Link>
       </section>
 
-      {list.length > 0 && (
+      {data && (
         <section className="white">
-          <h2>이 질문에 나온 선크림 {list.length}개</h2>
-          <p className="lead">날수는 하루 한 번 얼굴에만 정량을 바를 때입니다. 순서는 가나다순입니다.</p>
+          <h2>{list.length ? `이 질문에 나온 선크림 ${list.length}개` : "이번 주에는 제품 이름이 나오지 않았습니다"}</h2>
+          {list.length > 0 && <p className="lead">날수는 하루 한 번 얼굴에만 정량을 바를 때입니다. 순서는 가나다순입니다.</p>}
           <Products list={list} />
         </section>
       )}

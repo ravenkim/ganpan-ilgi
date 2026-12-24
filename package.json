@@ -2,7 +2,7 @@
   "name": "obaekwon",
   "version": "1.0.0",
   "private": true,
-  "description": "간판 읽기: AI가 부른 피부과의 이름으로 전문의가 연 곳인지 읽고, 전화할 말을 정한다 (GenRank.com API)",
+  "description": "오백원어치: 선크림을 화면에 실물 크기로 짜면 통의 SPF가 내가 짠 양의 SPF로 바뀌는 웹 (GenRank.com API)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

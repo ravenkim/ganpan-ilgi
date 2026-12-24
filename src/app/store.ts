@@ -1,5 +1,5 @@
 "use client";
-// 이 기기에만 남기는 것: 내가 짠 크기, 화면 배율, 쓰는 통. 저장소를 막아 둔 브라우저에서는 저장 없이 쓴다.
+// 이 기기에만 남기는 것: 날마다 짠 크기(log), 화면 배율(scale), 쓰는 통(tube). 저장소를 막아 둔 브라우저에서는 저장 없이 쓴다.
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 const kept = new Map<string, string | null>();
@@ -52,5 +52,6 @@ export const today = (plus = 0) => {
   d.setDate(d.getDate() + plus);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-export const dayText = (date: string) => `${Number(date.slice(5, 7))}월 ${Number(date.slice(8, 10))}일`;
+/** '3월 2일'. now에서 열 달 넘게 떨어져 있으면 '2028년 3월 2일' */
+export const dayText = (date: string, now = date) => `${Math.abs(daysBetween(now, date)) < 300 ? "" : `${date.slice(0, 4)}년\u00a0`}${Number(date.slice(5, 7))}월\u00a0${Number(date.slice(8, 10))}일`;
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);

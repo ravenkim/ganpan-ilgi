@@ -1,23 +1,23 @@
 // 이번 주와 지난주의 답을 받아 화면에 쓸 모양으로 묶는다.
 import { cache } from "react";
+import { rowOf } from "./count.ts";
 import { GenRankError, finishedWeeks, questionResults } from "./genrank.ts";
 import { QUESTIONS } from "./questions.ts";
-import { aiName, doseIn, plain, productsIn, saysSpf } from "./read.ts";
+import { productsIn, saidIn } from "./read.ts";
 
 const all = (week: string) => Promise.all(QUESTIONS.map(async ({ slug }) => ({ slug, responses: (await questionResults(slug, week)).responses })));
 
 export const thisWeek = cache(async () => {
   const [week, before] = await finishedWeeks();
   const answers = await all(week);
-  // 지난주 답은 '새로 나온 제품'에만 쓴다. 못 받으면 표시하지 않는다.
-  const old = before ? await all(before).then((a) => new Set(productsIn(a).map((p) => p.slug)), () => null) : null;
+  // 지난주 답은 '새로 나온 제품'과 집계에만 쓴다. 못 받으면 빼고 보여 준다.
+  const last = before ? await all(before).catch(() => null) : null;
+  const old = last && new Set(productsIn(last).map((p) => p.slug));
   const products = productsIn(answers)
     .map((p) => ({ ...p, fresh: old ? !old.has(p.slug) : false }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko")); // 순위가 아니라 가나다순
-  const said = answers.flatMap(({ slug, responses }) =>
-    responses.filter((r) => r.response_text).map((r) => ({ slug, ai: aiName(r.model_id), text: plain(r.response_text!), spf: saysSpf(r.response_text!), dose: doseIn(r.response_text!), names: r.entities })),
-  );
-  return { week, products, said };
+  const said = saidIn(answers);
+  return { week, products, said, rows: [rowOf(week, said), ...(last ? [rowOf(before, saidIn(last))] : [])] };
 });
 
 export type Week = Awaited<ReturnType<typeof thisWeek>>;

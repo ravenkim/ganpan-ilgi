@@ -1,0 +1,108 @@
+"use client";
+// 짠 다음에 할 일: 지금처럼 몇 번 짜야 동전만큼인지, 내 통은 언제 비는지, 내일 아침 알림.
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { daysOf, fullGram, partOf, timesOf } from "@/lib/dose";
+import { saveCalendar } from "@/lib/ics";
+import { Cream } from "./Cream";
+import { useScale } from "./Scale";
+import { type Mine, type Tube, dayText, today, useSaved } from "./store";
+
+export type Item = { name: string; ml: number; spf: number | null };
+const DAYS = 7;
+
+export function Plan({ items = [], first }: { items?: Item[]; first?: Item }) {
+  const [log] = useSaved<Mine[]>("log");
+  const [tube, saveTube] = useSaved<Tube>("tube");
+  const [scale] = useScale();
+  const [pick, setPick] = useState<Item>(first ?? { name: "내 선크림", ml: 50, spf: 50 });
+  const [time, setTime] = useState("07:30");
+  const [note, setNote] = useState("");
+  const [now, setNow] = useState(""); // 오늘 날짜는 서버에서 모른다
+  useEffect(() => setNow(today()), []);
+
+  const mine = log?.at(-1);
+  const mm = mine?.mm ?? 10; // 짜기 전에는 설문에서 가장 많았던 크기
+  const part = partOf(mm), times = timesOf(mm), enough = part >= 0.95;
+  const gram = fullGram("여성");
+  const ok = pick.ml >= 5 && pick.ml <= 500;
+  const full = ok ? daysOf(pick.ml, gram) : 0, slow = ok ? daysOf(pick.ml, gram * part) : 0;
+  const choices = first ? [first, ...items.filter((i) => i.name !== first.name)] : items;
+
+  function keep(alarm: boolean) {
+    const empty = today(full);
+    saveTube({ name: pick.name, ml: pick.ml, spf: pick.spf ?? 50, opened: now, left: 1, perDay: 1, face: "여성", date: now });
+    if (alarm)
+      saveCalendar([
+        { day: today(1), time, times: DAYS, title: "선크림 500원 동전만큼", note: `평소만큼 짜서 재 보기: ${location.origin}` },
+        { day: empty, title: `${pick.name} 다 써야 하는 날`, note: "이날까지 통이 비지 않았다면 정량보다 덜 바른 것입니다." },
+      ]);
+    setNote(`${alarm ? "달력 파일을 열면 알림이 들어갑니다. " : ""}이 통을 기억했습니다. 다음에 열면 얼마나 남아 있어야 하는지 먼저 보입니다.`);
+  }
+
+  return (
+    <section className="sky plan" id="plan" style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
+      <h2>{enough ? "지금 짜는 양이 500원어치입니다" : `${mm}mm씩 ${times}번이 500원어치입니다`}</h2>
+      <p className="lead">
+        {mine ? (enough ? "이 크기를 그대로 지키면 됩니다." : "나눠 발라도 됩니다. 합쳐서 동전만큼이면 같은 양입니다.") : "한국 환자 절반 넘게(55.3%)가 얼굴에 지름 1cm를 짠다고 답했습니다. 위에서 짜면 내 크기로 바뀝니다."}
+      </p>
+      {!enough && (
+        <div className="times" role="img" aria-label={`실제 크기로 그린 지름 ${mm}mm 크림 ${times}덩이`}>
+          {Array.from({ length: times }, (_, i) => (
+            <Cream key={i} mm={mm} scale={scale} box={mm + 3} />
+          ))}
+        </div>
+      )}
+
+      <form onSubmit={(e) => (e.preventDefault(), keep(true))}>
+        {choices.length > 0 && (
+          <label className="wide">
+            내 선크림 (이번 주 AI가 권한 것)
+            <select value={choices.some((i) => i.name === pick.name) ? pick.name : ""} onChange={(e) => (setNote(""), setPick(choices.find((i) => i.name === e.target.value) ?? { name: "내 선크림", ml: pick.ml || 50, spf: 50 }))}>
+              <option value="">목록에 없음</option>
+              {choices.map((i) => (
+                <option key={i.name} value={i.name}>
+                  {i.name} {i.ml}ml
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          용량(ml)
+          <input type="number" inputMode="numeric" min={5} max={500} required value={pick.ml || ""} onChange={(e) => (setNote(""), setPick({ ...pick, ml: Number(e.target.value) }))} />
+        </label>
+        <label>
+          아침 알림
+          <input type="time" required value={time} onChange={(e) => (setNote(""), setTime(e.target.value))} />
+        </label>
+        <p className="answer wide" role="status">
+          {!ok ? "용량을 5~500ml로 적어 주세요" : <>
+            오늘 뜯어 동전만큼 짜면 {now ? `${dayText(today(full), now)}에` : `${full}일 뒤에`} 다 씁니다
+            {!enough && <small>지금처럼 짜면 {slow > 730 ? "2년이 넘어도" : now ? `${dayText(today(slow), now)}까지` : `${slow}일 동안`} 남습니다.</small>}
+          </>}
+        </p>
+        <button className="main wide" disabled={!ok || !now}>내일부터 이레, 아침 알림 받기</button>
+        <button type="button" className="text wide" disabled={!ok || !now} onClick={() => keep(false)}>
+          알림 없이 이 통만 기억하기
+        </button>
+        {(note || tube) && <p className="wide">{note || <>지금 기억하는 통은 {tube!.name} {tube!.ml}ml입니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link></>}</p>}
+      </form>
+
+      {log && (
+        <div className="week">
+          <h3>이레 동안 짠 크기</h3>
+          <ol>
+            {Array.from({ length: DAYS }, (_, i) => log[i]).map((d, i) => (
+              <li key={i}>
+                <span>{d && <i style={{ width: `${(d.mm / 26.5) * 100}%` }} />}</span>
+                {d ? <>{d.mm}mm<small>{Number(d.date.slice(5, 7))}.{Number(d.date.slice(8))}</small></> : <small>{i + 1}일째</small>}
+              </li>
+            ))}
+          </ol>
+          <p>점선은 500원 동전입니다. 하루에 하나씩, 이 기기에만 남습니다.</p>
+        </div>
+      )}
+    </section>
+  );
+}
