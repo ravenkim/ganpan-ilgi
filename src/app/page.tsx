@@ -31,7 +31,11 @@ export default async function Home() {
           <Dots total={all.answers} lit={all.doses.length} label={`AI 답 ${all.answers}편 가운데 ${all.doses.length}편만 바를 양을 말함`} />
           <p className="lead">
             {weekLabel(all.from)}부터 {weekLabel(all.to)}까지 {all.weeks}주 동안 GenRank.com이 선크림을 물어 받은 AI 답 {all.answers}편입니다. {all.spf}편이 SPF를 적었고, 얼굴에 바를 양을 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다.
-            {now && ` 이번 주는 ${now.said}편 중 ${now.dose}편입니다.`}
+            {now && ` 이번 주는 ${now.said}편 중 ${now.dose}편입니다.`}{" "}
+            출처:{" "}
+            <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
+              GenRank.com 선케어
+            </a>
           </p>
         </div>
         <div className="quotes">
@@ -82,6 +86,7 @@ export default async function Home() {
 
       <section className="white" id="questions">
         <h2>사람들이 AI에게 묻는 여덟 가지</h2>
+        {data && <p className="lead">{weekLabel(data.week)}에 잰 답입니다. 질문을 누르면 AI마다 무엇을 말했는지 나옵니다.</p>}
         <ul className="asks">
           {QUESTIONS.map((q) => {
             const said = data?.said.filter((s) => s.slug === q.slug);
@@ -92,7 +97,10 @@ export default async function Home() {
                 </Link>
                 {said && (
                   <span>
-                    답 {said.length}편, SPF를 적은 답 {said.filter((s) => s.spf).length}편, 양을 말한 답 {said.filter((s) => s.dose).length}편
+                    답 {said.length}편, SPF를 적은 답 {said.filter((s) => s.spf).length}편, 양을 말한 답 {said.filter((s) => s.dose).length}편.{" "}
+                    <a href={questionLink(q.slug)} target="_blank" rel="noreferrer">
+                      GenRank.com 답 원문
+                    </a>
                   </span>
                 )}
               </li>
