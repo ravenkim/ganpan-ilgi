@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { daysOf, fullGram, gramPerUse, mmOf, partOf, spfAt, spfText } from "./dose.ts";
+import { daysOf, fullGram, gramPerUse, mmOf, partOf, spfAt, spfLeft, spfText } from "./dose.ts";
 
 test("500원 동전만큼이면 적힌 SPF 그대로, 더 짜도 넘지 않는다", () => {
   assert.equal(partOf(26.5), 1);
   assert.deepEqual(spfAt(50, 1), { low: 50, high: 50 });
   assert.deepEqual(spfAt(50, 3), { low: 50, high: 50 });
   assert.equal(spfText(spfAt(30, 1)), "30");
+  assert.deepEqual([spfLeft(50, 0.96), spfLeft(30, 1.2), spfLeft(50, partOf(10))], ["50+", "30", "2~8"]);
 });
 
 test("지름 1cm면 7분의 1이고 SPF 50은 2~8이 된다", () => {

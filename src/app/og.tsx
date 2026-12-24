@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { COIN_MM, partOf, spfAt, spfText } from "@/lib/dose";
+import { COIN_MM, partOf, spfLabel, spfLeft } from "@/lib/dose";
 
 export const size = { width: 1200, height: 630 };
 const asset = (name: string) => readFile(join(process.cwd(), "src/assets", name));
@@ -17,8 +17,8 @@ export async function creamImage(line: string, mm = 10, spf = 50) {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640, padding: "56px 40px 52px 60px" }}>
           <div style={{ display: "flex", fontSize: line.length > 34 ? 42 : 52, lineHeight: 1.22, wordBreak: "keep-all" }}>{line}</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 34 }}>통에는 {spf >= 50 ? "50+" : spf}, 이만큼 짜면</div>
-            <div style={{ display: "flex", fontSize: 124, lineHeight: 1.1, whiteSpace: "nowrap", letterSpacing: "-0.05em" }}>{`SPF ${spfText(spfAt(spf, partOf(mm)))}`}</div>
+            <div style={{ display: "flex", fontSize: 34 }}>통에는 {spfLabel(spf)}, 이만큼 짜면</div>
+            <div style={{ display: "flex", fontSize: 124, lineHeight: 1.1, whiteSpace: "nowrap", letterSpacing: "-0.05em" }}>{`SPF ${spfLeft(spf, partOf(mm))}`}</div>
           </div>
         </div>
         <div style={{ display: "flex", position: "relative", width: 560, height: 630, overflow: "hidden", background: "#6fc5f0" }}>

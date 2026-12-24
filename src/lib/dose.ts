@@ -25,6 +25,10 @@ export function spfAt(label: number, part: number): Range {
 
 export const spfText = ({ low, high }: Range) => (low === high ? `${low}` : `${low}~${high}`);
 
+export const spfLabel = (spf: number) => (spf >= 50 ? "50+" : String(spf));
+/** 동전만큼(0.95배부터) 짰으면 통에 적힌 대로, 그보다 적으면 범위로 */
+export const spfLeft = (label: number, part: number) => (part >= 0.95 ? spfLabel(label) : spfText(spfAt(label, part)));
+
 /** 한 통으로 며칠 바르는지. 크림 1ml를 1g으로 본다. */
 export const daysOf = (ml: number, gram: number, perDay = 1) => Math.floor(ml / (gram * perDay));
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { partOf, spfAt, spfText } from "@/lib/dose";
+import { partOf, spfLeft } from "@/lib/dose";
 import { Squeeze } from "@/app/Squeeze";
 
 type Props = { params: Promise<{ mm: string }> };
@@ -10,7 +10,7 @@ async function read(params: Props["params"]) {
   const { mm } = await params;
   const n = Number(mm);
   if (!/^\d{1,2}$/.test(mm) || n < 2 || n > 34) notFound();
-  return { mm: n, spf: spfText(spfAt(50, partOf(n))) };
+  return { mm: n, spf: spfLeft(50, partOf(n)) };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

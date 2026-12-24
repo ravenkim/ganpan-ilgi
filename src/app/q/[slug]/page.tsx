@@ -84,7 +84,10 @@ export default async function QuestionPage({ params }: Props) {
         <ul className="sources">
           {past.map((d) => (
             <li key={d.week + d.ai}>
-              <q>{d.quote}</q> {d.ai}, {weekLabel(d.week)}
+              <q>{d.quote}</q>{" "}
+              <a href={questionLink(q.slug)} target="_blank" rel="noreferrer">
+                {d.ai}, {weekLabel(d.week)}
+              </a>
             </li>
           ))}
         </ul>

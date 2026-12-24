@@ -6,6 +6,7 @@ test("얼굴에 바를 양을 크기로 말한 답만 센다", () => {
   assert.deepEqual(doseIn("**충분한 양:** 손가락 두 마디(또는 500원 동전 크기)를 바르세요."), { size: "500원 동전", quote: "충분한 양: 손가락 두 마디(또는 500원 동전 크기)를 바르세요." });
   assert.equal(doseIn("- 얼굴은 손가락 두 마디 정도가 기준 2 .")?.quote, "얼굴은 손가락 두 마디 정도가 기준");
   assert.equal(doseIn("얼굴 기준 50원 크기 정도의 양을 펴 바르세요.")?.size, "50원 동전");
+  assert.equal(doseIn("500원 동전 크기를 한 번에 바르면 백탁이 생기기 쉽습니다. 반씩 나눠 주세요.\n다음 줄")?.quote, "500원 동전 크기를 한 번에 바르면 백탁이 생기기 쉽습니다. 반씩 나눠 주세요.");
   assert.equal(doseIn("표시된 기준(피부 1cm²당 2mg 도포)에 맞춰 바르세요.")?.size, "1㎠에 2mg");
 });
 
@@ -20,10 +21,10 @@ test("링크 주소 속 숫자에 속지 않는다", () => {
 
 test("제품의 SPF와 용량은 그 이름이 적힌 줄에서만 읽는다", () => {
   const responses = [
-    { model_id: "openai/gpt-6-luna", response_text: "- **가나 선크림** — 40ml, SPF50+ PA++++\n- 다라 선스틱 20g\n- 마바 선크림은 순해요\n100ml 대용량도 있어요", entities: [{ slug: "a", name: "가나 선크림" }, { slug: "b", name: "다라 선스틱" }, { slug: "c", name: "마바 선크림" }, { slug: "d", name: "올리브영" }] },
+    { model_id: "openai/gpt-6-luna", response_text: "- **가나 선크림** — 40ml, SPF50+ PA++++\n- 다라 선스틱 20g\n- 마바 선크림은 순해요\n100ml 대용량도 있어요", entities: [{ slug: "a", name: "가나 선크림" }, { slug: "b", name: "다라 선스틱" }, { slug: "c", name: "마바 선크림" }, { slug: "d", name: "올리브영" }, { slug: "e", name: "사아 Sun Spray SPF100" }] },
     { model_id: "anthropic/claude-haiku-5.5", response_text: null, entities: [{ slug: "a", name: "가나 선크림" }] },
   ];
   const list = productsIn([{ slug: "q", responses }]);
-  assert.deepEqual(list.map((p) => [p.slug, p.spf, p.ml, p.stick]), [["a", 50, 40, false], ["b", null, 20, true], ["c", null, null, false]]);
+  assert.deepEqual(list.map((p) => [p.slug, p.spf, p.ml, p.form]), [["a", 50, 40, "cream"], ["b", null, 20, "stick"], ["c", null, null, "cream"], ["e", 50, null, "other"]]);
   assert.deepEqual(list[0].ais, ["ChatGPT", "Claude"]);
 });

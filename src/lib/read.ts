@@ -40,10 +40,14 @@ export type Dose = { size: string; quote: string };
 
 /** 답 한 편이 말한 양. 말하지 않았으면 null. */
 export function doseIn(text: string): Dose | null {
-  const lines = plain(text).split(/\n|(?<=[.!?。])\s+/);
+  const paragraphs = plain(text).split("\n").map((p) => p.split(/(?<=[.!?。])\s+/));
+  const lines = paragraphs.flat();
   for (const [pattern, size] of SIZES) {
     const line = lines.find((l) => pattern.test(l));
-    if (line) return { size, quote: clean(line) };
+    // '한 번에 바르면 백탁이 생기기 쉽습니다'로 끊으면 말리는 말로 읽히므로 이어지는 문장까지 옮긴다
+    const from = paragraphs.find((p) => p.includes(line!)) ?? [];
+    const next = /쉽습니다/.test(line ?? "") ? from[from.indexOf(line!) + 1] : "";
+    if (line) return { size, quote: clean(next ? `${line} ${next}` : line) };
   }
   return null;
 }
@@ -60,8 +64,11 @@ export type Product = {
   asked: string[]; // 나온 질문
   spf: number | null; // 답에 적힌 값. 답에 없으면 null
   ml: number | null;
-  stick: boolean; // 짜서 쓰지 않는 것
+  form: "cream" | "stick" | "other"; // 짜는 것, 문지르는 선스틱, 뿌리거나 찍는 것
 };
+
+/** 글에 적힌 SPF 하나. 한국에서는 50보다 높으면 50+로만 적으므로 50으로 센다. */
+const spfIn = (text: string) => (text.match(/SPF ?(\d{2,3})/i)?.slice(1) ?? []).map((n) => Math.min(50, Number(n)));
 
 const top = (list: number[]) => {
   const count = new Map<number, number>();
@@ -78,17 +85,17 @@ export function productsIn(answers: { slug: string; responses: AiAnswer[] }[]): 
       for (const { slug: id, name } of entities) {
         const key = bare(name);
         if (!/선|썬|sun|uv|spf|자외선/i.test(name)) continue; // 브랜드 이름만 나온 것은 제품이 아니다
-        const p = found.get(id) ?? { name, ais: new Set(), asked: new Set(), spf: [], ml: [] };
+        const p = found.get(id) ?? { name, ais: new Set(), asked: new Set(), spf: spfIn(name), ml: [] };
         found.set(id, p);
         p.ais.add(aiName(model_id));
         p.asked.add(slug);
         for (const [line, text] of lines) {
           if (!text.includes(key)) continue;
-          const spf = line.match(/SPF ?(\d{2})/i), ml = line.match(/(?<![\d.])(\d{2,3}) ?(?:ml|㎖|g|그램|밀리)(?![a-z])/i);
-          if (spf) p.spf.push(Math.min(50, Number(spf[1])));
+          const ml = line.match(/(?<![\d.])(\d{2,3}) ?(?:ml|㎖|g|그램|밀리)(?![a-z])/i);
+          p.spf.push(...spfIn(line));
           if (ml) p.ml.push(Number(ml[1]));
         }
       }
     }
-  return [...found].map(([slug, p]) => ({ slug, name: p.name, ais: [...p.ais], asked: [...p.asked], spf: top(p.spf), ml: top(p.ml), stick: /스틱|stick|스프레이|spray|쿠션/i.test(p.name) }));
+  return [...found].map(([slug, p]) => ({ slug, name: p.name, ais: [...p.ais], asked: [...p.asked], spf: top(p.spf), ml: top(p.ml), form: /스프레이|미스트|쿠션|파우더|spray|mist|cushion|powder/i.test(p.name) ? "other" : /스틱|stick/i.test(p.name) ? "stick" : "cream" }));
 }

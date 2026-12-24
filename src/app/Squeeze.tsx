@@ -1,21 +1,23 @@
 "use client";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { daysOf, fullGram, mmOf, partOf, spfAt, spfText } from "@/lib/dose";
+import { daysOf, fullGram, mmOf, partOf, spfLabel, spfLeft } from "@/lib/dose";
 import { Cream } from "./Cream";
 import { Calibrate, useScale } from "./Scale";
 import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
 
 const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
 const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
+const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
 
 /** '7분의 1', '절반', '1.2배' */
 const shareText = (part: number) => (part >= 1.05 ? `${part.toFixed(1)}배` : part >= 0.95 ? "그대로" : part >= 0.67 ? `10분의 ${Math.round(part * 10)}` : part >= 0.45 ? "절반" : `${Math.round(1 / part)}분의 1`);
 
-type Props = { title: ReactNode; name?: string; spf?: number; ml?: number; received?: number };
+type Props = { title: ReactNode; intro?: string; name?: string; spf?: number | null; ml?: number; received?: number };
 
-export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
+export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received }: Props) {
+  const spf = known ?? 50; // 답에 SPF가 없던 제품
   const [part, setPart] = useState(0);
   const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done">("idle");
   const [sent, setSent] = useState("");
@@ -56,7 +58,7 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
     if (!running) return;
     if (mode === "auto") navigator.vibrate?.(30);
     // 동전까지 채워 본 것은 내 양이 아니므로 직접 짠 것만 남긴다
-    else saveMine({ mm: Math.round(mmOf(now.current)), date: today() });
+    else if (mmOf(now.current) >= LEAST) saveMine({ mm: Math.round(mmOf(now.current)), date: today() });
     setPart(now.current);
     setMode("done");
   }
@@ -68,7 +70,7 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
   }
   async function send() {
     const url = `${location.origin}/s/${mm}`;
-    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${range}래요. 얼마나 짜는지 보내 주세요.`;
+    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF 50+인데 이만큼이면 ${spfLeft(50, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
@@ -81,19 +83,23 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
   }
 
   const mm = Math.max(1, Math.round(mmOf(part)));
-  const label = spf >= 50 ? "50+" : String(spf);
-  const range = spfText(spfAt(spf, partOf(mm)));
+  const label = spfLabel(spf);
+  const range = spfLeft(spf, part);
   const enough = part >= 0.95;
-  const result = enough
+  const small = mm < LEAST;
+  const days = daysOf(ml, fullGram("여성") * partOf(mm));
+  const result = small
+    ? `아직 ${mm}mm입니다. 평소만큼 나올 때까지 누르고 계세요.`
+    : enough
     ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다. ${ml}ml 한 통이 ${daysOf(ml, fullGram("남성"))}~${daysOf(ml, fullGram("여성"))}일이면 빕니다.`
-    : `지름 ${mm}mm, 500원 동전의 ${shareText(partOf(mm))}입니다. 얼굴에 필요한 ${fullGram("여성").toFixed(2)}g 가운데 ${(fullGram("여성") * partOf(mm)).toFixed(2)}g.`;
+    : `지름 ${mm}mm, 500원 동전의 ${shareText(partOf(mm))}(${(fullGram("여성") * partOf(mm)).toFixed(2)}g)입니다.`;
 
   return (
     <section className={`squeeze ${mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
       <div className="body">
         <h1>{title}</h1>
         <p className="label">
-          <small>{part ? `내가 짠 만큼이면 (통에는 ${label})` : name ? `${name}, 통에 적힌 값` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
+          <small>{part ? `내가 짠 만큼 어림하면 (통에는 ${label})` : name ? `${name}, ${known ? "통에 적힌 값" : "답에 SPF가 없어 50으로 셈"}` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
           <span className={part && range.length > 4 ? "num long" : "num"}>
             <i>SPF</i> {part ? range : label}
           </span>
@@ -110,7 +116,7 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {mode === "done" ? result : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !enough && <> <Link href="/#products" prefetch={false}>{`한 통이 ${days > 730 ? "2년 넘게" : `${days}일`} 갑니다`}</Link></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} intro={intro} />}
         </p>
         <button
           type="button"
@@ -151,34 +157,41 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
               <button type="button" className="text" onClick={again}>
                 다시 짜기
               </button>
-              <button type="button" className="text" onClick={send}>
-                내 양 보내기
-              </button>
+              {!small && (
+                <button type="button" className="text" onClick={send}>
+                  내 양 보내기
+                </button>
+              )}
             </>
           ) : (
             <Calibrate />
           )}
         </div>
-        {sent && <p role="status">{sent}</p>}
       </div>
     </section>
   );
 }
 
 /** 짜기 전에 보이는 한 줄: 다시 온 사람에게는 지난번 것을 */
-function Before({ mine }: { mine: Mine | null }) {
+function Before({ mine, intro }: { mine: Mine | null; intro?: string }) {
   const [tube] = useSaved<Tube>("tube");
   if (tube) {
     const used = daysBetween(tube.date, today()) * tube.perDay * fullGram(tube.face);
     const left = Math.max(0, tube.ml * tube.left - used);
+    if (tube.date === today())
+      return (
+        <>
+          {tube.name}, 오늘 {Math.round(tube.left * 100)}% 남았다고 적었습니다. 정량을 바르면 {dayText(today(Math.floor(left / (tube.perDay * fullGram(tube.face)))))}에 빕니다. <Link href="/#tube" prefetch={false}>고치기</Link>
+        </>
+      );
     return (
       <>
-        저장한 통({tube.name})은 정량을 발랐다면 오늘 {Math.round((left / tube.ml) * 100)}%가 남습니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link>
+        {tube.name}, {dayText(tube.date)}에 {Math.round(tube.left * 100)}%였으니 정량을 발랐다면 오늘 {Math.round((left / tube.ml) * 100)}%입니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link>
       </>
     );
   }
   if (mine) return <>{`${dayText(mine.date)}에는 지름 ${mine.mm}mm를 짰습니다. 오늘 아침에는 얼마나 짰나요?`}</>;
-  return <>선크림은 짠 만큼만 SPF입니다. 거울 앞에서 하던 대로 짜 보세요.</>;
+  return <>{intro ?? "선크림은 짠 만큼만 SPF입니다. 거울 앞에서 하던 대로 짜 보세요."}</>;
 }
 
 /** 튜브의 어깨와 주둥이. 휴대폰에서는 아래로, 넓은 화면에서는 오른쪽 손바닥으로 향한다. */

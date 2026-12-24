@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { daysOf, fullGram, spfAt, spfText } from "@/lib/dose";
+import { daysOf, fullGram, spfAt, spfLabel, spfText } from "@/lib/dose";
 import { QUESTIONS, productLink, questionLink } from "@/lib/questions";
 import { STICK_PART } from "@/lib/sources";
 import { tryWeek, weekLabel } from "@/lib/week";
@@ -20,10 +20,10 @@ async function open(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { product: p } = await open(params);
   if (!p) return { title: "선크림 짜 보기", robots: { index: false } };
-  const spf = p.spf ? `SPF ${p.spf >= 50 ? "50+" : p.spf}` : "SPF";
+  const cream = p.form === "cream";
   return {
-    title: `${p.name}, 얼마나 짜야 ${spf}일까`,
-    description: `${p.name}을 평소만큼 화면에 실물 크기로 짜 보면 남는 SPF가 나옵니다.${p.ml && !p.stick ? ` ${p.ml}ml 한 통은 정량이면 ${daysOf(p.ml, fullGram("여성"))}일입니다.` : ""}`,
+    title: `${p.name}, ${cream ? (p.spf ? `얼마나 짜야 SPF ${spfLabel(p.spf)}일까` : "얼마나 짜야 할까") : p.form === "stick" ? "문지르면 SPF가 얼마나 남을까" : "AI가 뭐라고 했나"}`,
+    description: `${p.name}: ${cream ? "평소만큼 화면에 실물 크기로 짜 보면 남는 SPF가 나옵니다." : "이번 주 이 제품을 권한 AI와 질문을 봅니다."}${p.ml && cream ? ` ${p.ml}ml 한 통은 정량이면 ${daysOf(p.ml, fullGram("여성"))}일입니다.` : ""}`,
     alternates: { canonical: `/p/${encodeURIComponent(p.slug)}` },
   };
 }
@@ -46,7 +46,16 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      {p.stick ? (
+      {p.form === "other" ? (
+        <section className="yellow stick">
+          <h1>{p.name}</h1>
+          <p className="answer">짜서 쓰지 않아 크기로 잴 수 없습니다</p>
+          <p className="lead">뿌리거나 찍어 바르는 제품은 한 번에 얼마나 묻는지 잰 자료를 찾지 못해 SPF를 어림하지 않습니다.</p>
+          <Link className="main" href="/" prefetch={false}>
+            크림이라면 얼마나 짜는지 재기
+          </Link>
+        </section>
+      ) : p.form === "stick" ? (
         <section className="yellow stick">
           <h1>{p.name}</h1>
           <p className="answer">평소대로 문지르면 SPF {spfText(spfAt(label, STICK_PART))}</p>
@@ -61,16 +70,16 @@ export default async function ProductPage({ params }: Props) {
           </Link>
         </section>
       ) : (
-        <Squeeze title="이 선크림을 바르는 만큼 짜 보세요" name={p.name} spf={label} ml={p.ml ?? 50} />
+        <Squeeze title="이 선크림을 바르는 만큼 짜 보세요" name={p.name} spf={p.spf} ml={p.ml ?? 50} />
       )}
 
       <section className="white">
-        <h2>{p.stick ? "이번 주 AI가 한 말" : p.name}</h2>
+        <h2>{p.form !== "cream" ? "이번 주 AI가 한 말" : p.name}</h2>
         <p className="lead">
           {weekLabel(week!)} AI 답 {said.length}편에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {dose.length}편입니다.{" "}
-          {p.spf ? "" : "답에 SPF가 적혀 있지 않아 50으로 놓고 셉니다. 통에 적힌 값을 확인하세요. "}
-          {!p.stick && (p.ml ? `${p.ml}ml 한 통은 정량을 하루 한 번 바르면 ${daysOf(p.ml, fullGram("남성"))}~${daysOf(p.ml, fullGram("여성"))}일입니다. ` : "답에 용량이 적혀 있지 않아 50ml로 셉니다. ")}
-          {p.ml && !p.stick && <MyDays ml={p.ml} end="." />}{p.ml && !p.stick ? " " : ""}어느 제품이든 덜 짜면 똑같이 줄어듭니다.
+          {p.spf || p.form === "other" ? "" : "답에 SPF가 적혀 있지 않아 50으로 놓고 셉니다. 통에 적힌 값을 확인하세요. "}
+          {p.form === "cream" && (p.ml ? `${p.ml}ml 한 통은 정량을 하루 한 번 바르면 ${daysOf(p.ml, fullGram("남성"))}~${daysOf(p.ml, fullGram("여성"))}일입니다. ` : "답에 용량이 적혀 있지 않아 50ml로 셉니다. ")}
+          {p.ml && p.form === "cream" && <MyDays ml={p.ml} end="." />}{p.form === "cream" && " 어느 제품이든 덜 짜면 똑같이 줄어듭니다."}
         </p>
         <ul className="asks">
           {QUESTIONS.filter((q) => p.asked.includes(q.slug)).map((q) => (

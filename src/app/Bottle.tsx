@@ -128,7 +128,7 @@ export function Bottle({ items }: { items: Item[] }) {
               </p>
             )}
             <div className="do">
-              <button
+              {!t.date && !touched ? <p>내 통에 맞게 칸을 바꾸면 저장할 수 있습니다.</p> : <button
                 type="button"
                 className="main"
                 onClick={() => {
@@ -137,7 +137,7 @@ export function Bottle({ items }: { items: Item[] }) {
                 }}
               >
                 이 통 저장
-              </button>
+              </button>}
               {t.left > 0 && (
                 <button type="button" className="text" onClick={calendar}>
                   다 쓰는 날을 달력에

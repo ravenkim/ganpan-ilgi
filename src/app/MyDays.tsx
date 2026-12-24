@@ -6,5 +6,6 @@ import { type Mine, useSaved } from "./store";
 export function MyDays({ ml, end = "" }: { ml: number; end?: string }) {
   const [mine] = useSaved<Mine>("mine");
   if (!mine || partOf(mine.mm) >= 0.95) return null;
-  return <b>내 양이면 {daysOf(ml, fullGram("여성") * partOf(mine.mm)).toLocaleString()}일{end}</b>;
+  const days = daysOf(ml, fullGram("여성") * partOf(mine.mm));
+  return <b>내 양이면 {days > 730 ? "2년 넘게" : `${days}일`}{end}</b>;
 }

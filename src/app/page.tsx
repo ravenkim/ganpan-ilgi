@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { countAll } from "@/lib/count";
-import { COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfAt, spfText } from "@/lib/dose";
+import { COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
 import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
 import { SOURCES } from "@/lib/sources";
 import { tryWeek, weekLabel } from "@/lib/week";
@@ -9,19 +9,20 @@ import { Dots } from "./Dots";
 import { Products } from "./Products";
 import { Squeeze } from "./Squeeze";
 
+export const metadata = { alternates: { canonical: "/" } };
 export const revalidate = 3600; // 새 측정 주가 확정되면 한 시간 안에 바뀐다
 
 export default async function Home() {
   const { data, why } = await tryWeek(true);
   const all = countAll(data);
-  const tubes = data?.products.filter((p) => p.ml && !p.stick) ?? [];
+  const tubes = data?.products.filter((p) => p.ml && p.form === "cream") ?? [];
   const many = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것부터 보인다
   const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
   const now = data && { said: data.said.length, dose: data.said.filter((s) => s.dose).length };
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} />
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={`GenRank.com이 모은 AI 답 ${all.answers}편 중 얼마나 바를지 말한 답은 ${all.doses.length}편입니다.`} />
 
       <section className="night" id="ai">
         <div className="count">
@@ -39,7 +40,7 @@ export default async function Home() {
           </p>
         </div>
         <div className="quotes">
-          <h3>말한 {all.doses.length}편도 크기가 서로 다릅니다</h3>
+          <h3>말한 {all.doses.length}편 중 {all.sizes[0][1]}편은 {all.sizes[0][0]}, 나머지는 제각각입니다</h3>
           <p className="sizes">
             {all.sizes.map(([size, n]) => (
               <span key={size}>
@@ -73,7 +74,7 @@ export default async function Home() {
             </p>
             <Products list={many} />
             <details>
-              <summary>한 곳만 말했거나 용량을 모르는 제품, 선스틱까지 {rest.length}개 더 보기</summary>
+              <summary>한 곳만 말했거나 용량을 모르는 제품, 선스틱과 스프레이까지 {rest.length}개 더 보기</summary>
               <Products list={rest} />
             </details>
           </>
@@ -116,7 +117,7 @@ export default async function Home() {
             <p>
               SPF는 피부 1㎠에 2mg을 바르고 잰 값입니다. 한국 성인의 얼굴은 여성 {FACE_CM2.여성}㎠, 남성 {FACE_CM2.남성}㎠이니 한 번에 {fullGram("여성").toFixed(2)}~{fullGram("남성").toFixed(2)}g이 필요하고, 한국 피부과에서는 이 양을 500원 동전 크기({COIN_MM}mm)로 가르칩니다. 그래서 짠 크림의 넓이를 동전 넓이와 견줍니다.
             </p>
-            <p>덜 발랐을 때 SPF가 얼마나 줄어드는지는 논문마다 달라서, 가장 낮게 본 값과 가장 높게 본 값을 함께 적습니다. 낮은 쪽은 50을 바른 비율만큼 거듭제곱한 값이고, 높은 쪽은 비율대로 줄인 값입니다.</p>
+            <p>덜 발랐을 때 SPF가 얼마나 줄어드는지는 논문마다 달라서, 가장 낮게 본 값과 가장 높게 본 값을 함께 적습니다. 낮은 쪽은 50을 바른 비율만큼 거듭제곱한 값이고, 높은 쪽은 비율대로 줄인 값입니다. 이 논문들은 1㎠에 0.5mg까지만 쟀으므로, 지름 13mm보다 적게 짠 값은 그 선을 이어 그은 어림입니다.</p>
             <p>크림을 동전과 같은 두께로 짰다고 보고, 1ml를 1g으로 셉니다. 피부와 제품마다 실제 값은 다릅니다. 특정 제품의 품질을 판단하지 않으며 의료 조언이 아닙니다.</p>
           </div>
           <table>
@@ -132,7 +133,7 @@ export default async function Home() {
               {[10, 13, 16, 20, 23, COIN_MM].map((mm) => (
                 <tr key={mm}>
                   <th scope="row">{mm === COIN_MM ? `${mm}mm (동전)` : `${mm}mm`}</th>
-                  <td>{spfText(spfAt(50, partOf(mm)))}</td>
+                  <td>{spfLeft(50, partOf(mm))}</td>
                   <td>{daysOf(50, fullGram("여성") * partOf(mm))}일</td>
                 </tr>
               ))}
