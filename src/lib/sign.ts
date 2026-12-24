@@ -74,6 +74,9 @@ export type Named = {
   sign: SignKind;
   models: string[];
   record: { tel: string; place: string; doctors: number; specialists: number } | null;
+  key: string; // 같은 병의원인지 가리는 값: 신고된 이름과 주소, 이어지지 않으면 AI가 적은 이름
+  path?: string; // 이 이름의 주소
+  fresh?: boolean; // 지난주 답에는 없던 이름
   quote: { text: string; model: string } | null;
 };
 
@@ -90,6 +93,7 @@ export function readAnswers(answers: Answer[], clinics: ClinicRow[], words: stri
       name: row ? row[0] : ai,
       sign: readSign(row ? row[0] : ai),
       models: [],
+      key,
       record: row && { tel: phone(row[2], area), place: place(row[1]), doctors: row[3], specialists: row[4] },
       quote: null,
     };

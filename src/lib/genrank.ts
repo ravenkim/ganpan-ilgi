@@ -32,7 +32,7 @@ type Entry = { week: string; savedAt: number; body: unknown };
 // 인스턴스 수만큼 받게 되므로, 그 때문에 한도가 모자라면 인스턴스가 함께 쓰는 저장소(KV 등)로 옮긴다.
 const memory = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
-const limiter = new Limiter();
+const limiter = new Limiter(30); // 공모전 키의 분당 한도. 응답 헤더가 다르게 말하면 그 값으로 바뀐다
 const budget = new Budget();
 const visitor = new AsyncLocalStorage<string>();
 const SHARED = /^\/runs\?/; // 측정 주 확인은 모든 방문자가 함께 쓰므로 방문자 몫으로 세지 않는다
@@ -128,4 +128,13 @@ export async function currentWeek(): Promise<string> {
 export async function questionResults(slug: string, regionId: string): Promise<QuestionResultsResponse> {
   const week = await currentWeek();
   return get(`/questions/${encodeURIComponent(slug)}/results`, { region_id: regionId }, week, (e) => e.week === week);
+}
+
+/** 한 주 전의 같은 질문. 지난 주의 답은 바뀌지 않으므로 한 번만 받는다. 없거나 못 받으면 null이고 화면에서는 견주지 않는다. */
+export async function lastWeekResults(slug: string, regionId: string, week: string): Promise<QuestionResultsResponse | null> {
+  const before = new Date(Date.parse(`${week}T00:00:00Z`) - 7 * 86_400_000).toISOString().slice(0, 10);
+  return get<QuestionResultsResponse>(`/questions/${encodeURIComponent(slug)}/results`, { region_id: regionId, week: before }, before, (e) => e.week === before).then(
+    (body) => (body.week_start === before ? body : null),
+    () => null,
+  );
 }

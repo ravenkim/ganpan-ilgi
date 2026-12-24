@@ -52,8 +52,9 @@ p { text-wrap: pretty; }
 .btn:active, .reply button:active { transform: scale(0.97); }
 
 /* 첫 화면: 그림 속 간판 자리에 제목을 얹는다. 좌표는 scripts/sign-art.mjs의 boards와 같다 */
-.hero { --h: max(100svh, 640px, 52vw); position: relative; height: var(--h); overflow: clip; background: var(--night); color: #fff; }
-.stage { position: absolute; left: 50%; top: 50%; width: max(100vw, var(--h) * 16 / 9); aspect-ratio: 16 / 9; translate: -50% -50%; container-type: inline-size; }
+/* --h는 간판 벽의 높이, --foot은 그 아래 입력 줄. 간판 가운데는 그림의 47% 높이에 있다 */
+.hero { --foot: 164px; --h: max(100svh - var(--foot), 480px, 42vw); position: relative; height: calc(var(--h) + var(--foot)); overflow: clip; background: var(--night); color: #fff; }
+.stage { position: absolute; left: 50%; top: min(var(--h) / 2 + 22px, max(56.25vw, var(--h)) * 0.47); width: max(100vw, var(--h) * 16 / 9); aspect-ratio: 16 / 9; translate: -50% -47%; container-type: inline-size; }
 .stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage h1 { position: absolute; inset: 0; font-size: 8.4cqw; white-space: nowrap; }
 .stage .upper, .stage .lower { position: absolute; height: 29%; display: grid; align-content: center; }
@@ -65,8 +66,34 @@ p { text-wrap: pretty; }
 .stage .count.lower { top: 64.5%; }
 .stage .count { translate: 0 -50%; }
 .count b { font-size: 1.75em; font-weight: 850; letter-spacing: -0.04em; }
-.hero-foot { position: absolute; inset: auto var(--m) calc(var(--h) * 0.045); padding-inline: calc(50vw - var(--m) - max(100vw, var(--h) * 16 / 9) * 0.42); display: flex; justify-content: space-between; align-items: center; gap: 48px; }
-.hero-foot p { max-width: 31em; font-size: var(--lead); line-height: 1.45; font-weight: 600; }
+/* 이름을 적으면 맞는 간판만 켜지고 그 이름이 걸린다. 가운데(두 간판 사이)에서 빛을 자른다 */
+.stage { --cut: 47%; }
+.lit { position: absolute; inset: 0; }
+.up picture:not(.lit) img, .down picture:not(.lit) img { filter: brightness(0.62); }
+.up .lit { mask-image: linear-gradient(#000 calc(var(--cut) - 3%), transparent calc(var(--cut) + 1%)); }
+.down .lit { mask-image: linear-gradient(transparent calc(var(--cut) - 1%), #000 calc(var(--cut) + 3%)); }
+.up h1, .down h1 { opacity: 0; }
+.up .count.lower, .down .count.upper { opacity: 0; }
+.stage .typed { left: 11%; right: 35%; font-weight: 850; letter-spacing: -0.045em; line-height: 1.06; white-space: nowrap; font-size: min(8.4cqw, 56cqw / var(--len)); }
+.stage .typed.upper { color: #fff; }
+.stage .typed b { color: var(--yellow); font-weight: inherit; }
+.hero-foot { position: absolute; inset: var(--h) 0 0; padding: 0 calc(50vw - max(100vw, var(--h) * 16 / 9) * 0.42) 28px; background: var(--night); display: flex; justify-content: space-between; align-items: center; gap: 48px; }
+.hero-foot { align-items: flex-end; }
+.say { flex: 0 0 min(46%, 620px); display: grid; gap: 10px; font-size: var(--lead); font-weight: 750; letter-spacing: -0.02em; }
+.say input { position: static; opacity: 1; cursor: text; width: 100%; height: 68px; padding: 0 20px; border: 0; border-radius: 0; background: #fff; color: var(--ink); font: 800 clamp(24px, 2vw, 30px)/1 "Pretendard Variable", Pretendard, sans-serif; letter-spacing: -0.03em; appearance: none; }
+.say input::placeholder { color: #66717d; }
+.hits { flex: 1; min-width: 0; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.hits p { max-width: 27em; line-height: 1.45; font-weight: 600; }
+.hits ul { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hits li:first-child { grid-column: 1 / -1; }
+.hits li:nth-child(n + 4) { display: none; }
+.hits li a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 14px; background: #fff; color: var(--ink); text-decoration: none; line-height: 1.2; }
+.hits li a.green { background: var(--green); color: #fff; }
+.hits li a.yellow { background: var(--yellow); }
+.hits li :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hits li span { flex: 0 1 auto; }
+.hits li b { flex: 0 0 auto; max-width: 70%; font-weight: 800; letter-spacing: -0.03em; }
+.hits li span { font-size: var(--small); }
 
 /* 구역 하나가 간판 하나: 바닥부터 천장까지 한 색 */
 .field { padding: clamp(80px, 10vw, 152px) var(--m); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
@@ -81,7 +108,7 @@ p { text-wrap: pretty; }
 /* 벽에 걸린 간판 */
 .board { position: relative; container-type: inline-size; aspect-ratio: 2.15; overflow: clip; display: grid; place-items: center; background: var(--night-2); color: var(--ink); }
 .board img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.board p { position: relative; width: 80%; display: grid; justify-items: center; gap: 0.12em; text-align: center; font-size: min(12.5cqw, 82cqw / var(--len)); font-weight: 850; line-height: 1.05; letter-spacing: -0.04em; white-space: nowrap; }
+.board .name { position: relative; width: 80%; display: grid; justify-items: center; gap: 0.12em; text-align: center; font-size: min(12.5cqw, 82cqw / var(--len)); font-weight: 850; line-height: 1.05; letter-spacing: -0.04em; white-space: nowrap; }
 .board small { font-size: max(0.45em, 14px); font-weight: 700; letter-spacing: -0.02em; }
 .board.green { color: #fff; }
 .board.green b, .bar-sign.green b, .spine b { color: var(--yellow); font-weight: inherit; }
@@ -103,6 +130,7 @@ p { text-wrap: pretty; }
 .answer { flex: 1; padding: clamp(24px, 2.6vw, 40px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3vw, 48px); background: var(--white); color: var(--ink); }
 .verdict h3 + p { margin-top: 12px; }
 .record { margin-top: 20px; }
+.record a { display: block; width: fit-content; padding: 10px 0; line-height: 1.45; }
 .record dt { font-size: var(--small); font-weight: 700; color: var(--green); }
 .record dd + dt { margin-top: 12px; }
 .purpose { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
@@ -127,15 +155,43 @@ p { text-wrap: pretty; }
 .bar-sign { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; padding: 8px 18px; background: var(--white); color: var(--ink); cursor: pointer; transition: transform 320ms var(--out); }
 .bar-sign span { font-size: clamp(20px, 1.6vw, 25px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
 .bar-sign em { flex: none; font-size: var(--small); font-weight: 600; }
+.bar-sign em b { margin-right: 6px; }
+.bar-sign, .bar-sign:is(button) { width: 100%; text-align: left; text-decoration: none; }
 .bar-sign.green { background: var(--green); color: #fff; }
 .bar-sign.yellow { background: var(--yellow); }
-.bar-sign:has(:checked) { box-shadow: inset 10px 0 0 var(--yellow); padding-left: 30px; }
-.bar-sign.yellow:has(:checked) { box-shadow: inset 10px 0 0 var(--ink); }
+.bar-sign[aria-expanded="true"] { box-shadow: inset 10px 0 0 var(--yellow); padding-left: 30px; }
+.bar-sign.yellow[aria-expanded="true"] { box-shadow: inset 10px 0 0 var(--ink); }
 .opened > div { background: var(--white); }
 .opened .answer { gap: 28px; }
 .waiting > div { background: none; }
-.waiting p:not(.board p) { margin-top: 20px; font-size: var(--lead); line-height: 1.45; font-weight: 600; }
-.waiting p:last-child:not(.board p) { font-size: var(--body); }
+.waiting p:not(.name) { margin-top: 20px; font-size: var(--lead); line-height: 1.45; font-weight: 600; }
+.waiting p:last-child:not(.name) { font-size: var(--body); }
+
+.from { margin-top: 10px; font-weight: 550; }
+.directory .from { grid-column: 1 / -1; }
+.proof .from { margin-top: clamp(36px, 4vw, 64px); display: flex; flex-wrap: wrap; gap: 0 16px; }
+.proof .from a { line-height: 44px; }
+.gone { margin-top: 48px; }
+.gone ul { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.gone li { display: grid; align-items: center; min-height: 44px; padding: 0 14px; background: var(--night-2); font-weight: 650; }
+
+/* 첫 화면의 세 거리: 이번 주 실제 이름 */
+.streets { margin-top: clamp(40px, 5vw, 80px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px var(--gap); }
+.streets h3 { font-size: clamp(30px, 3vw, 46px); font-weight: 850; letter-spacing: -0.045em; line-height: 1.1; }
+.streets h3 a { text-decoration: none; }
+.streets p { margin-top: 10px; }
+.streets ul { margin: 20px 0 6px; display: grid; gap: 6px; }
+.streets .btn { width: 100%; background: var(--night-2); color: #fff; }
+
+/* 이름 하나의 화면: 간판이 화면 폭 전체에 걸린다 */
+.only .board { aspect-ratio: auto; height: clamp(340px, 62svh, 640px); }
+.only .board img { object-position: 50% 50%; }
+.only .name { font-size: min(9.6cqw, 74cqw / var(--len)); }
+.only .answer { padding: clamp(40px, 5vw, 80px) var(--m); }
+.only h3 { font-size: clamp(28px, 1.1rem + 1.6vw, 42px); letter-spacing: -0.035em; line-height: 1.18; }
+.near .btn { margin-top: 40px; grid-column: 1 / span 5; justify-self: start; }
+.again .btn { justify-self: start; margin-top: 28px; }
+.again > p { margin-top: 16px; }
 
 .regions dl { margin-top: clamp(40px, 5vw, 80px); columns: 2; column-gap: clamp(32px, 6vw, 96px); }
 .regions dl > div { break-inside: avoid; display: grid; grid-template-columns: clamp(76px, 9vw, 148px) 1fr; padding-bottom: 14px; }
@@ -190,6 +246,8 @@ footer p { grid-column: span 4; }
   .bar a:not(.brand):hover { text-decoration: underline; }
   .regions dd a:hover { text-decoration-color: currentColor; }
   .bar-sign:hover { transform: translateX(8px); }
+  .hits a:hover b, .gone a:hover { text-decoration: underline; }
+  .streets .btn:hover { background: #1d3166 !important; }
   .spine:hover { filter: brightness(1.08); }
 }
 
@@ -200,13 +258,23 @@ footer p { grid-column: span 4; }
   .opened > div { position: sticky; top: 16px; max-height: calc(100svh - 32px); overflow-y: auto; } /* 낮은 창에서는 답 안에서 스크롤 */
   .opened .board { aspect-ratio: auto; height: clamp(224px, 31svh, 320px); }
 }
+@media (min-width: 900px) and (max-height: 760px) {
+  .hero { --foot: 122px; }
+  .hero-foot { padding-bottom: 16px; }
+  .say { gap: 6px; }
+  .say input { height: 56px; }
+}
 @media (max-width: 899px) {
   .field > h1, .field > h2, .field > .side, .field > .big, .rule > .spec, .rule > p:last-child, .rules > .side, .rules > p:last-child, footer p { grid-column: 1 / -1; }
   .field > .side { margin-top: 20px; }
   .hero { height: auto; }
   .stage { position: relative; inset: auto; width: 100%; translate: none; }
   .stage .count { font-size: 2.1cqw; }
-  .hero-foot { position: static; padding: 28px var(--m) 40px; }
+  .stage .typed { right: 38%; font-size: min(8.4cqw, 50cqw / var(--len)); }
+  .hero-foot { position: static; padding: 28px var(--m) 40px; flex-direction: column; align-items: stretch; gap: 20px; }
+  .say { flex: none; }
+  .streets { grid-template-columns: 1fr; }
+  .near .btn { grid-column: 1 / -1; }
   .answer { grid-template-columns: 1fr; }
   .kinds { flex-direction: column; min-height: 0; }
   .kind { flex-direction: column; }
@@ -237,8 +305,17 @@ footer p { grid-column: span 4; }
   .stage .count.lower { top: 92.2vw; }
   .count br { display: none; }
   .count b { font-size: 1.15em; }
-  .hero-foot { flex-direction: column; align-items: stretch; gap: 24px; }
-  .hero-foot p { font-size: 19px; }
+  .stage { --cut: 55.8%; }
+  .hero-foot { padding-top: 22px; }
+  .say { font-size: 19px; }
+  .hits { flex-direction: column; align-items: stretch; gap: 16px; }
+  .hits p { font-size: 17px; }
+  .hits ul { grid-template-columns: minmax(0, 1fr); }
+  .stage .typed { left: 9%; right: 8%; height: auto; font-size: min(12.2cqw, 80cqw / var(--len)); }
+  .stage .typed.upper { top: 27vw; }
+  .stage .typed.lower { top: 75.8vw; }
+  .only .board { height: 58vw; }
+  .only .name { font-size: min(11cqw, 76cqw / var(--len)); }
   .lights { --cols: 12; }
   .week .lights { --cols: 6; }
   .rule > .spec { font-size: 13.6vw; }
@@ -261,7 +338,7 @@ footer p { grid-column: span 4; }
   .answer > * { animation: rise 520ms var(--out) 120ms backwards; }
   .answer > * + * { animation-delay: 200ms; }
   @supports (animation-timeline: view()) {
-    .field:not(.town) > :is(h2, p, .rule, .kinds), .regions dl > div, .week dl > div, .directory li:not(.opened), footer p:not(.mark) { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+    .field:not(.town) > :is(h2, p, .btn, .rule, .kinds), .streets > div, .regions dl > div, .week dl > div, .directory li:not(.opened), footer p:not(.mark) { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .lights { view-timeline: --lights; }
     .lights .on::after { animation: on linear both; animation-timeline: --lights; animation-range: entry 40% entry 100%; }
     .mark { overflow: clip; view-timeline: --mark; }

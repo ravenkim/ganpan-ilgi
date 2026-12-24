@@ -53,8 +53,8 @@ export class Limiter {
 
 // 공개 주소에서 한 사람이 모두의 한도를 다 쓰지 못하게 하는 상한 두 가지.
 // 지역을 새로 열 때 나가는 호출만 센다(저장해 둔 지역을 다시 여는 것과 측정 주 확인은 세지 않는다).
-// 지역은 72곳이고 한 주에 한 번씩만 받으면 되므로 평소에는 닿지 않는다.
-export const VISITOR_CALLS_PER_HOUR = 20;
+// 지역은 72곳이고 한 주에 두 번(이번 주, 지난주)만 받으면 되므로 평소에는 닿지 않는다.
+export const VISITOR_CALLS_PER_HOUR = 40; // 지역 하나에 이번 주와 지난주, 두 번
 export const NEW_CALLS_PER_DAY = 400;
 export const NEW_CALLS_PER_SUNDAY = 80; // 일요일 하루 한도는 100건
 const HOUR = 3_600_000;

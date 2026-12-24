@@ -16,14 +16,14 @@ export function SignName({ name, sign, small = false }: { name: string; sign: Si
 }
 
 /** 벽에 걸린 간판. 그림은 빈 간판이고 이름은 글자로 얹는다. 이름이 바뀌면 불이 다시 켜진다. */
-export function Board({ name, sign, small = false }: { name: string; sign: SignKind; small?: boolean }) {
+export function Board({ name, sign, small = false, as: Name = "p" }: { name: string; sign: SignKind; small?: boolean; as?: "p" | "h1" }) {
   const color = colorOf(sign);
   return (
     <div className={`board ${color}`} data-ui>
       <img key={name} src={`/art/sign-${color}.webp`} width={1600} height={900} alt="" />
-      <p style={{ "--len": Math.max(name.length, 6) } as React.CSSProperties}>
+      <Name className="name" style={{ "--len": Math.max(name.length, 6) } as React.CSSProperties}>
         <SignName name={name} sign={sign} small={small} />
-      </p>
+      </Name>
     </div>
   );
 }
