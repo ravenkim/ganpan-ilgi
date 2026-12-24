@@ -1,0 +1,197 @@
+"use client";
+import Link from "next/link";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { daysOf, fullGram, mmOf, partOf, spfAt, spfText } from "@/lib/dose";
+import { Cream } from "./Cream";
+import { Calibrate, useScale } from "./Scale";
+import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
+
+const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
+const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
+const AUTO = 0.4; // '마저 짜기'의 빠르기
+
+/** '7분의 1', '절반', '1.2배' */
+const shareText = (part: number) => (part >= 1.05 ? `${part.toFixed(1)}배` : part >= 0.95 ? "그대로" : part >= 0.67 ? `10분의 ${Math.round(part * 10)}` : part >= 0.45 ? "절반" : `${Math.round(1 / part)}분의 1`);
+
+type Props = { title: ReactNode; name?: string; spf?: number; ml?: number; received?: number };
+
+export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
+  const [part, setPart] = useState(0);
+  const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done">("idle");
+  const [sent, setSent] = useState("");
+  const [mine, saveMine] = useSaved<Mine>("mine");
+  const [scale] = useScale();
+  const now = useRef(0);
+  const running = mode === "hold" || mode === "auto";
+
+  // 누르는 동안 한 프레임씩 짠다
+  useEffect(() => {
+    if (!running) return;
+    let frame = 0, last = performance.now();
+    const stop = mode === "auto" ? 1 : MAX;
+    const tick = (time: number) => {
+      now.current = Math.min(stop, now.current + (Math.min(100, time - last) / 1000) * (mode === "auto" ? AUTO : HAND));
+      last = time;
+      setPart(now.current);
+      if (now.current >= stop) finish();
+      else frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [mode]);
+
+  // 창을 벗어나면 손을 뗀 것으로 본다
+  useEffect(() => {
+    addEventListener("blur", finish);
+    return () => removeEventListener("blur", finish);
+  });
+
+  function start() {
+    if (running || now.current >= MAX) return;
+    if (!now.current) now.current = 0.012;
+    setSent("");
+    setMode("hold");
+  }
+  function finish() {
+    if (!running) return;
+    if (mode === "auto") navigator.vibrate?.(30);
+    // 동전까지 채워 본 것은 내 양이 아니므로 직접 짠 것만 남긴다
+    else saveMine({ mm: Math.round(mmOf(now.current)), date: today() });
+    setPart(now.current);
+    setMode("done");
+  }
+  function again() {
+    now.current = 0;
+    setPart(0);
+    setSent("");
+    setMode("idle");
+  }
+  async function send() {
+    const url = `${location.origin}/s/${mm}`;
+    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${range}래요. 얼마나 짜는지 보내 주세요.`;
+    try {
+      if (navigator.share) await navigator.share({ text, url });
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        setSent("보낼 말과 주소를 복사했습니다. 대화창에 붙여 넣으세요.");
+      }
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") setSent(`이 주소를 보내세요: ${url}`);
+    }
+  }
+
+  const mm = Math.max(1, Math.round(mmOf(part)));
+  const label = spf >= 50 ? "50+" : String(spf);
+  const range = spfText(spfAt(spf, partOf(mm)));
+  const enough = part >= 0.95;
+  const result = enough
+    ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다. ${ml}ml 한 통이 ${daysOf(ml, fullGram("남성"))}~${daysOf(ml, fullGram("여성"))}일이면 빕니다.`
+    : `지름 ${mm}mm, 500원 동전의 ${shareText(partOf(mm))}입니다. 얼굴에 필요한 ${fullGram("여성").toFixed(2)}g 가운데 ${(fullGram("여성") * partOf(mm)).toFixed(2)}g.`;
+
+  return (
+    <section className={`squeeze ${mode}`} style={{ "--mm": `${scale}px` } as React.CSSProperties}>
+      <div className="body">
+        <h1>{title}</h1>
+        <p className="label">
+          <small>{part ? `내가 짠 만큼이면 (통에는 ${label})` : name ? `${name}, 통에 적힌 값` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
+          <span className={part && range.length > 3 ? "num long" : "num"}>
+            <i>SPF</i> {part ? range : label}
+          </span>
+        </p>
+      </div>
+      <Shoulder />
+      <div className="palm">
+        <img src="/art/hand.webp" width={498} height={1134} alt="" />
+        <b className="stream" />
+        {received && <i className="ring got" style={{ width: received * scale, height: received * scale }} />}
+        <i className={part || received ? "ring on" : "ring"} />
+        <Cream mm={part ? mmOf(part) : 0} scale={scale} />
+        {!enough && <span className="ringname">500원 동전</span>}
+      </div>
+      <div className="hands">
+        <p className="said" role="status">
+          {mode === "done" ? result : running ? "" : received ? `흰 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} />}
+        </p>
+        <button
+          type="button"
+          className="main press"
+          onPointerDown={(e) => {
+            if (e.button) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            start();
+          }}
+          onPointerUp={finish}
+          onPointerCancel={finish}
+          onContextMenu={(e) => e.preventDefault()}
+          onKeyDown={(e) => {
+            if (e.key !== " " && e.key !== "Enter") return;
+            e.preventDefault();
+            if (!e.repeat) start();
+          }}
+          onKeyUp={(e) => (e.key === " " || e.key === "Enter") && finish()}
+          onBlur={finish}
+          onClick={(e) => {
+            // 화면 낭독기는 누르고 있을 수 없어 한 번 누르면 1초어치를 짠다
+            if (e.detail === 0 && !running) {
+              start();
+              setTimeout(() => dispatchEvent(new Event("blur")), 1000);
+            }
+          }}
+        >
+          {running ? "평소만큼 나왔으면 떼세요" : part >= MAX ? "다 짰습니다" : part ? "누르면 더 나옵니다" : "누르고 있으면 나옵니다"}
+        </button>
+        <div className="next">
+          {mode === "done" ? (
+            <>
+              {!enough && (
+                <button type="button" className="text" onClick={() => setMode("auto")}>
+                  동전만큼 채우기
+                </button>
+              )}
+              <button type="button" className="text" onClick={again}>
+                다시 짜기
+              </button>
+              <button type="button" className="text" onClick={send}>
+                내 양 보내기
+              </button>
+            </>
+          ) : (
+            <Calibrate />
+          )}
+        </div>
+        {sent && <p role="status">{sent}</p>}
+      </div>
+    </section>
+  );
+}
+
+/** 짜기 전에 보이는 한 줄: 다시 온 사람에게는 지난번 것을 */
+function Before({ mine }: { mine: Mine | null }) {
+  const [tube] = useSaved<Tube>("tube");
+  if (tube) {
+    const used = daysBetween(tube.date, today()) * tube.perDay * fullGram(tube.face);
+    const left = Math.max(0, tube.ml * tube.left - used);
+    return (
+      <>
+        저장한 통({tube.name})은 정량을 발랐다면 오늘 {Math.round((left / tube.ml) * 100)}%가 남습니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link>
+      </>
+    );
+  }
+  if (mine) return <>{`${dayText(mine.date)}에는 지름 ${mine.mm}mm를 짰습니다. 오늘 아침에는 얼마나 짰나요?`}</>;
+  return <>선크림은 짠 만큼만 SPF입니다. 거울 앞에서 하던 대로 짜 보세요.</>;
+}
+
+/** 튜브의 어깨와 주둥이. 휴대폰에서는 아래로, 넓은 화면에서는 오른쪽 손바닥으로 향한다. */
+function Shoulder() {
+  return (
+    <div className="shoulder" aria-hidden="true">
+      <svg className="down" viewBox="0 0 100 40" preserveAspectRatio="none">
+        <path d="M0 0H100C100 22 74 26 57 28V40H43V28C26 26 0 22 0 0Z" />
+      </svg>
+      <svg className="right" viewBox="0 0 40 100" preserveAspectRatio="none">
+        <path d="M0 0C22 0 26 26 28 45H40V55H28C26 74 22 100 0 100Z" />
+      </svg>
+      <b />
+    </div>
+  );
+}

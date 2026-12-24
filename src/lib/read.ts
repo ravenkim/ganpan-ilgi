@@ -1,0 +1,94 @@
+// AI 답 원문에서 이 서비스에 필요한 것만 읽는다: 얼굴에 얼마나 바르라고 했는지, 제품에 적힌 SPF와 용량.
+import type { AiAnswer } from "./types.ts";
+
+export const MODELS: Record<string, string> = {
+  "anthropic/claude-haiku-5.5": "Claude",
+  "google/gemini-3.5-flash-lite": "Gemini",
+  "google/gemini-3.6-flash": "Gemini",
+  "openai/gpt-6-luna": "ChatGPT",
+  "serpapi/google-ai-overview": "Google AI 개요",
+  "serpapi/google-ai-mode": "Google AI 모드",
+  "serpapi/bing-copilot": "Copilot",
+  "serpapi/naver-ai-mode": "네이버 AI탭",
+  "serpapi/naver-ai-overview": "네이버 AI 브리핑",
+};
+export const aiName = (id: string) => MODELS[id] ?? id.split("/").pop()!;
+
+/** 링크 주소와 마크다운 기호를 뺀 글 */
+export const plain = (text: string) =>
+  text
+    .replace(/\]\((?:[^()]|\([^)]*\))*\)/g, "]")
+    .replace(/https?:\S+/g, "")
+    .replace(/\\([~+\-_*[\]()])/g, "$1")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\[(\d+)\]/g, "");
+
+// 얼굴에 바를 양을 눈에 보이는 크기나 무게로 말한 것. 앞의 것이 먼저 잡힌다.
+// '16,500원' 같은 가격, '조금씩', '충분히'처럼 크기가 없는 말은 세지 않는다.
+const SIZES: [RegExp, string][] = [
+  [/(?<![\d,.])500원(?:짜리)? ?(?:동전)? ?크기/, "500원 동전"],
+  [/(?<![\d,.])50원(?:짜리)? ?(?:동전)? ?크기/, "50원 동전"],
+  [/동전 ?크기/, "동전"],
+  [/(?:검지와 중지|두) ?(?:두 )?손가락 ?길이/, "손가락 두 개 길이"],
+  [/손가락 ?(?:한두|1~2) ?마디/, "손가락 한두 마디"],
+  [/(?:손가락|검지) ?(?:두|2) ?마디/, "손가락 두 마디"],
+  [/(?:손가락|검지) ?(?:한|1) ?마디/, "손가락 한 마디"],
+  [/1 ?(?:cm²|㎠|cm2)당 ?2 ?(?:mg|㎎)/, "1㎠에 2mg"],
+];
+
+export type Dose = { size: string; quote: string };
+
+/** 답 한 편이 말한 양. 말하지 않았으면 null. */
+export function doseIn(text: string): Dose | null {
+  const lines = plain(text).split(/\n|(?<=[.!?。])\s+/);
+  for (const [pattern, size] of SIZES) {
+    const line = lines.find((l) => pattern.test(l));
+    if (line) return { size, quote: clean(line) };
+  }
+  return null;
+}
+
+export const saysSpf = (text: string) => /SPF/i.test(text);
+
+const clean = (line: string) => line.replace(/^[\s\-•·|]+/, "").replace(/\s\d+(?: ?\.)?$/, "").replace(/\s+/g, " ").trim();
+const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}+]/gu, "");
+
+export type Product = {
+  slug: string;
+  name: string;
+  ais: string[]; // 말한 AI
+  asked: string[]; // 나온 질문
+  spf: number | null; // 답에 적힌 값. 답에 없으면 null
+  ml: number | null;
+  stick: boolean; // 짜서 쓰지 않는 것
+};
+
+const top = (list: number[]) => {
+  const count = new Map<number, number>();
+  for (const n of list) count.set(n, (count.get(n) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
+};
+
+/** 답에 나온 제품을 모은다. SPF와 용량은 그 이름이 적힌 줄(표의 한 줄 포함)에서만 읽는다. */
+export function productsIn(answers: { slug: string; responses: AiAnswer[] }[]): Product[] {
+  const found = new Map<string, { name: string; ais: Set<string>; asked: Set<string>; spf: number[]; ml: number[] }>();
+  for (const { slug, responses } of answers)
+    for (const { model_id, response_text, entities } of responses) {
+      const lines = plain(response_text ?? "").split("\n").map((l) => [l, bare(l)] as const);
+      for (const { slug: id, name } of entities) {
+        const key = bare(name);
+        if (!/선|썬|sun|uv|spf|자외선/i.test(name)) continue; // 브랜드 이름만 나온 것은 제품이 아니다
+        const p = found.get(id) ?? { name, ais: new Set(), asked: new Set(), spf: [], ml: [] };
+        found.set(id, p);
+        p.ais.add(aiName(model_id));
+        p.asked.add(slug);
+        for (const [line, text] of lines) {
+          if (!text.includes(key)) continue;
+          const spf = line.match(/SPF ?(\d{2})/i), ml = line.match(/(?<![\d.])(\d{2,3}) ?(?:ml|㎖|g|그램|밀리)(?![a-z])/i);
+          if (spf) p.spf.push(Math.min(50, Number(spf[1])));
+          if (ml) p.ml.push(Number(ml[1]));
+        }
+      }
+    }
+  return [...found].map(([slug, p]) => ({ slug, name: p.name, ais: [...p.ais], asked: [...p.asked], spf: top(p.spf), ml: top(p.ml), stick: /스틱|stick|스프레이|spray|쿠션/i.test(p.name) }));
+}

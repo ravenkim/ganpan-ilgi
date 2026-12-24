@@ -1,0 +1,197 @@
+[
+ {
+  "week": "2026-10-25",
+  "answers": 64,
+  "spf": 46,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "size": "500원 동전",
+    "quote": "충분한 양 도포: 손가락 두 마디 정도의 양(또는 500원 동전 크기)을 듬뿍 발라야 표시된 차단 효과를 볼 수 있습니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-offer-value-money-ko",
+    "size": "500원 동전",
+    "quote": "성인 얼굴 기준 1ml(500원 동전 크기)가 권장량"
+   },
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "size": "손가락 한두 마디",
+    "quote": "적정량 도포: 손가락 한두 마디 정도 양을 여러 번 나누어 얇게 두드리듯 레이어링하여 발라주면 백탁현상과 뭉침을 줄일 수 있습니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "size": "500원 동전",
+    "quote": "바르는 양: 얼굴 기준 500원 동전 크기 이상"
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-tone-up",
+    "size": "500원 동전",
+    "quote": "얼굴 전체 500원 동전 크기가 적정량"
+   },
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "size": "손가락 두 마디",
+    "quote": "손가락 두 마디 정도 넉넉히"
+   }
+  ]
+ },
+ {
+  "week": "2026-11-01",
+  "answers": 63,
+  "spf": 46,
+  "doses": [
+   {
+    "ai": "Claude",
+    "slug": "sunscreens-ko",
+    "size": "500원 동전",
+    "quote": "양: 얼굴에는 보통 500원 동전 크기 정도를 충분히 발라야 표시된 효과가 나옵니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "size": "500원 동전",
+    "quote": "손가락 두 마디 정도(약 500원 동전 크기)의 양을 얼굴 전체에 꼼꼼히 발라야 표기된 차단 성능이 발휘됩니다."
+   },
+   {
+    "ai": "Copilot",
+    "slug": "sunscreens-ko",
+    "size": "손가락 두 마디",
+    "quote": "얼굴은 손가락 두 마디 정도가 기준"
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "sunscreens-offer-value-money-ko",
+    "size": "50원 동전",
+    "quote": "정량 바르기: 외출 15~30분 전에 얼굴 기준 50원 크기 정도의 양을 꼼꼼히 펴 발라야 고유의 자외선 차단 지수(SPF/PA) 효과를 볼 수 있습니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-sensitive-skin-ko",
+    "size": "손가락 두 개 길이",
+    "quote": "선크림을 바를 때는 아침 스킨케어의 마지막 단계로 사용하며, 얼굴과 목에는 검지와 중지 두 손가락 길이만큼 넉넉하게 바르는 것이 중요합니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-11-08",
+  "answers": 64,
+  "spf": 47,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "size": "500원 동전",
+    "quote": "충분한 양 사용: 손가락 2마디 정도(약 500원 동전 크기)의 양을 얼굴 전체에 꼼꼼히 발라야 표기된 차단 효과가 나타납니다."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "sunscreens-ko",
+    "size": "손가락 한 마디",
+    "quote": "가장 중요한 점: 선크림은 어떤 제품을 쓰느냐보다 충분한 양(검지 한 마디 이상)을 바르고 주기적으로 덧바르는 것이 자외선 차단 효과를 제대로 내는 핵심입니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-11-15",
+  "answers": 64,
+  "spf": 44,
+  "doses": [
+   {
+    "ai": "Copilot",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "size": "손가락 두 마디",
+    "quote": "손가락 두 마디 정도 양을 얇게 여러 번 펴 바르기"
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "size": "500원 동전",
+    "quote": "한 번에 많이 바르지 않기: 500원 동전 크기만큼을 얼굴 전체에 한 번에 바르면 백탁이 생기기 쉽습니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-11-22",
+  "answers": 64,
+  "spf": 42,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-offer-value-money-ko",
+    "size": "500원 동전",
+    "quote": "선크림은 외출 30분 전 500원 동전 크기만큼 듬뿍 발라야 효과가 좋고, 몇 시간마다 덧발라야 하기 때문에 '용량'을 꼭 확인하는 것이 좋습니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-11-29",
+  "answers": 64,
+  "spf": 42,
+  "doses": [
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "size": "손가락 한 마디",
+    "quote": "사용 습관: 선크림은 외출 30분 전에 얼굴과 목 등 노출 부위에 검지 한 마디 양만큼 충분히 바르고, 야외 활동 시에는 2 ~ 3시간마다 덧발라 주는 것이 중요합니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-12-06",
+  "answers": 48,
+  "spf": 34,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-oily-skin",
+    "size": "500원 동전",
+    "quote": "양이 너무 많으면 무너집니다: 한 번에 많은 양을 바르기보다, 정량(500원 동전 크기)을 바를 때 반씩 나누어서 톡톡 두드리며 레이어링 흡수시켜 주면 밀림과 번들거림을 줄일 수 있습니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-12-13",
+  "answers": 48,
+  "spf": 33,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "size": "500원 동전",
+    "quote": "가장 중요한 점: 어떤 제품이든 외출 30분 전 500원 동전 크기만큼 충분히 바르고, 야외에서는 2~3시간마다 덧발라주는 것이 가장 좋은 선크림 사용법입니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "size": "1㎠에 2mg",
+    "quote": "선크림의 차단 효과를 충분히 얻으려면 표시된 SPF 기준(피부 1cm²당 2mg 도포)에 맞춰 충분한 양을 고르게 바르고 2시간마다 덧발라야 합니다."
+   },
+   {
+    "ai": "Claude",
+    "slug": "beauty-suncare-best-waterproof",
+    "size": "500원 동전",
+    "quote": "얼굴 기준으로 500원 동전 크기 정도를 권장하는 경우가 많습니다."
+   }
+  ]
+ },
+ {
+  "week": "2026-12-20",
+  "answers": 48,
+  "spf": 37,
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "size": "동전",
+    "quote": "동전 크기만큼의 양을 2~3번에 나누어 얇게 레이어드하듯 톡톡 두드려 흡수시키면 백탁 현상을 훨씬 줄이고 밀착력을 높일 수 있습니다."
+   }
+  ]
+ }
+]

@@ -1,4 +1,4 @@
-// 호출 한도를 지키는 부분. 시간을 인자로 받아서 check.test.ts에서 그대로 확인한다.
+// 호출 한도를 지키는 부분. 시간을 인자로 받아서 limits.test.ts에서 그대로 확인한다.
 // 한도(문서 기준): 기본 키 분당 10건, 공모전 등록 키 분당 30건. 일요일(KST)에는 공모전 키도 분당 10건.
 
 const KST = 9 * 3_600_000;
@@ -48,40 +48,5 @@ export class Limiter {
     } else if (number("x-ratelimit-remaining") === 0) {
       this.blockedUntil = (number("x-ratelimit-reset") ?? now / 1000 + 60) * 1000;
     }
-  }
-}
-
-// 공개 주소에서 한 사람이 모두의 한도를 다 쓰지 못하게 하는 상한 두 가지.
-// 지역을 새로 열 때 나가는 호출만 센다(저장해 둔 지역을 다시 여는 것과 측정 주 확인은 세지 않는다).
-// 지역은 72곳이고 한 주에 두 번(이번 주, 지난주)만 받으면 되므로 평소에는 닿지 않는다.
-export const VISITOR_CALLS_PER_HOUR = 40; // 지역 하나에 이번 주와 지난주, 두 번
-export const NEW_CALLS_PER_DAY = 400;
-export const NEW_CALLS_PER_SUNDAY = 80; // 일요일 하루 한도는 100건
-const HOUR = 3_600_000;
-
-// 서버 인스턴스의 메모리에만 센다. 인스턴스가 여럿이면 상한도 인스턴스 수만큼 늘어나므로,
-// 그때는 공유 저장소에 세거나 호스팅의 방문자별 제한 기능으로 바꾼다.
-export class Budget {
-  private byVisitor = new Map<string, number[]>();
-  private day = "";
-  private today = 0;
-
-  /** 새 호출 1건을 세고 null을, 상한에 닿았으면 어느 상한인지와 기다릴 ms를 돌려준다. */
-  take(visitor: string, now: number): { kind: "visitor" | "cap"; waitMs: number } | null {
-    const day = new Date(now + KST).toISOString().slice(0, 10);
-    if (day !== this.day) [this.day, this.today] = [day, 0];
-    if (this.today >= (isSundayKST(now) ? NEW_CALLS_PER_SUNDAY : NEW_CALLS_PER_DAY)) return { kind: "cap", waitMs: msToKstMidnight(now) };
-    const recent = (this.byVisitor.get(visitor) ?? []).filter((t) => now - t < HOUR);
-    if (recent.length >= VISITOR_CALLS_PER_HOUR) return { kind: "visitor", waitMs: recent[0] + HOUR - now };
-    if (this.byVisitor.size > 5000) this.byVisitor.clear(); // 메모리 상한. 비워도 하루 상한은 남는다
-    this.byVisitor.set(visitor, [...recent, now]);
-    this.today += 1;
-    return null;
-  }
-
-  /** 세어 둔 호출이 실제로는 나가지 않았을 때(분당 한도에 걸림) 1건을 되돌린다. */
-  refund(visitor: string): void {
-    this.byVisitor.get(visitor)?.pop();
-    this.today = Math.max(0, this.today - 1);
   }
 }

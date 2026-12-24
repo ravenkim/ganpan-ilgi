@@ -1,156 +1,163 @@
 import Link from "next/link";
-import { linkOf, readRegion, weekLabel } from "@/lib/answers";
-import { GenRankError } from "@/lib/genrank";
-import { AS_OF, FACTS, REGIONS, labelOf, sidoOf, townOf, type Region } from "@/lib/regions";
-import type { Named } from "@/lib/sign";
-import { Hero } from "./Hero";
-import { Lights } from "./Lights";
-import { Again } from "./Notes";
-import { Reader } from "./Reader";
-import { Rules } from "./Rules";
-import { SignName, colorOf } from "./Sign";
-
-const ORDER = ["서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
-const byName = (a: Region, b: Region) => Number(!!a.sido) - Number(!!b.sido) || townOf(a).localeCompare(townOf(b), "ko"); // 시·도 전체를 맨 앞에
-const groups = ORDER.map((sido) => [sido, REGIONS.filter((r) => sidoOf(r) === sido).sort(byName)] as [string, Region[]]).filter(([, list]) => list.length);
-
-// 답을 세는 14개 지역
-const SAMPLE = ["gwangju", "daejeon", "daegu", "busan", "incheon", "ulsan", "sejong", "jeju", "asan", "busan-haeundae", "busan-seomyeon", "changwon", "cheonan", "cheongju"].map(at);
-const WALL = ["seoul-gangnam", "busan-seomyeon", "gwangju"].map(at);
-// 배포할 때 GenRank.com에서 답을 받지 못하면 쓰는 값. 2026-12-20 주의 답을 아래 count와 같은 코드로 셌다
-const SAVED = { week: "2026-12-20", answers: 84, matched: 265, none: 127, noneNamed: 0, check: 44, sign: 7 };
+import { countAll } from "@/lib/count";
+import { COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfAt, spfText } from "@/lib/dose";
+import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
+import { SOURCES } from "@/lib/sources";
+import { tryWeek, weekLabel } from "@/lib/week";
+import { Bottle } from "./Bottle";
+import { Dots } from "./Dots";
+import { Products } from "./Products";
+import { Squeeze } from "./Squeeze";
 
 export const revalidate = 3600; // 새 측정 주가 확정되면 한 시간 안에 바뀐다
 
-function at(slug: string) {
-  return REGIONS.find((r) => r.slug === slug)!;
-}
-
-/** 첫 화면에 걸 여섯 이름: 자료와 이어진 이름을 가나다순으로, 초록과 흰 간판이 섞이게 */
-function show(names: Named[]) {
-  const linked = names.filter((n) => n.path), green = linked.filter((n) => n.sign === "named").slice(0, 3);
-  return [...green, ...linked.filter((n) => n.sign !== "named").slice(0, 6 - green.length)].sort((a, b) => a.name.localeCompare(b.name, "ko"));
-}
-
-async function thisWeek() {
-  try {
-    const wall = await Promise.all(WALL.map((r) => readRegion(r)));
-    const all = await Promise.all(SAMPLE.map((r) => readRegion(r, false)));
-    const seen = new Map(all.flatMap((r) => r.names).filter((n) => n.record).map((n) => [n.key, n])); // 서로 다른 병의원
-    const none = [...seen.values()].filter((n) => !n.record!.specialists);
-    const sum = (pick: (r: (typeof all)[number]) => number) => all.reduce((t, r) => t + pick(r), 0);
-    return {
-      wall,
-      count: { week: all[0].week, answers: sum((r) => r.answers), matched: seen.size, none: none.length, noneNamed: none.filter((n) => n.name.includes("피부과")).length, check: sum((r) => r.sayCheck), sign: sum((r) => r.saySign) },
-    };
-  } catch (error) {
-    // 배포한 뒤에 못 받으면 오류를 내서 Next가 지난번에 만든 화면을 그대로 두게 한다
-    if (!(error instanceof GenRankError) || (error.kind !== "no-key" && process.env.NEXT_PHASE !== "phase-production-build")) throw error;
-    return { wall: [], count: SAVED };
-  }
-}
-
 export default async function Home() {
-  const { wall, count } = await thisWeek();
-  const before = wall.reduce((t, r) => t + r.lastWeek, 0), gone = wall.reduce((t, r) => t + (r.gone?.length ?? 0), 0);
+  const { data, why } = await tryWeek(true);
+  const all = countAll(data);
+  const tubes = data?.products.filter((p) => p.ml && !p.stick) ?? [];
+  const many = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것부터 보인다
+  const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
+  const now = data && { said: data.said.length, dose: data.said.filter((s) => s.dose).length };
+
   return (
     <>
-      <Hero named={FACTS.named} unnamed={FACTS.unnamed} />
-      <Again week={count.week} />
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} />
 
-      {wall.length > 0 && (
-        <section className="field night wall" id="wall">
-          <h2>이번 주 AI가 부른 이름</h2>
-          <p className="side">
-            {weekLabel(count.week)}에 잰 답입니다.{" "}
-            {before > 0 && (
-              <b>
-                지난주에 부른 {before}곳 가운데 {gone}곳은 이번 주에 부르지 않았습니다.
-              </b>
-            )}{" "}
-            다음 주에 또 바뀝니다.
+      <section className="night" id="ai">
+        <div className="count">
+          <h2>
+            AI 답 {all.answers}편 중 {all.doses.length}편만 얼마나 바를지 말했습니다
+          </h2>
+          <Dots total={all.answers} lit={all.doses.length} label={`AI 답 ${all.answers}편 가운데 ${all.doses.length}편만 바를 양을 말함`} />
+          <p className="lead">
+            {weekLabel(all.from)}부터 {weekLabel(all.to)}까지 {all.weeks}주 동안 GenRank.com이 선크림을 물어 받은 AI 답 {all.answers}편입니다. {all.spf}편이 SPF를 적었고, 얼굴에 바를 양을 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다.
+            {now && ` 이번 주는 ${now.said}편 중 ${now.dose}편입니다.`}
           </p>
-          <div className="streets">
-            {wall.map((r, i) => (
-              <div key={WALL[i].slug}>
-                <h3>
-                  <Link href={`/${WALL[i].slug}`}>{labelOf(WALL[i])}</Link>
-                </h3>
-                <p>
-                  {r.names.length}개
-                  {r.gone && ` · 새로 걸림 ${r.names.filter((n) => n.fresh).length}, 내려감 ${r.gone.length}`} ·{" "}
-                  <a href={r.link} target="_blank" rel="noreferrer">
-                    GenRank.com 답
-                  </a>
-                </p>
-                <ul>
-                  {show(r.names).map((n) => (
-                    <li key={n.key}>
-                      <Link className={`bar-sign ${colorOf(n.sign)}`} href={n.path!} prefetch={false}>
-                        <span>
-                          <SignName name={n.name} sign={n.sign} />
-                        </span>
-                        {n.fresh && <em>새로 걸림</em>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link className="btn" href={`/${WALL[i].slug}`}>
-                  {r.names.length}개 모두 보기
-                </Link>
-              </div>
+        </div>
+        <div className="quotes">
+          <h3>말한 {all.doses.length}편도 크기가 서로 다릅니다</h3>
+          <p className="sizes">
+            {all.sizes.map(([size, n]) => (
+              <span key={size}>
+                {size} <b>{n}편</b>
+              </span>
             ))}
+          </p>
+          <Quotes list={all.doses.slice(0, 4)} />
+          <details>
+            <summary>나머지 {all.doses.length - 4}편 보기</summary>
+            <Quotes list={all.doses.slice(4)} />
+          </details>
+        </div>
+      </section>
+
+      <section className="sky" id="tube">
+        <h2>지금 쓰는 통으로 거꾸로 재기</h2>
+        <p className="lead">언제 뜯었고 얼마나 남았는지만 알면, 그동안 한 번에 몇 g을 발랐는지 나옵니다.</p>
+        <Bottle items={tubes.map(({ name, ml, spf }) => ({ name, ml: ml!, spf }))} />
+      </section>
+
+      <section className="white" id="products">
+        <h2>이번 주 AI가 권한 선크림, 며칠이면 비어야 하나</h2>
+        {data ? (
+          <>
+            <p className="lead">
+              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수이고, 순서는 가나다순입니다. 출처:{" "}
+              <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
+                GenRank.com 선케어
+              </a>
+            </p>
+            <Products list={many} />
+            <details>
+              <summary>한 곳만 말했거나 용량을 모르는 제품, 선스틱까지 {rest.length}개 더 보기</summary>
+              <Products list={rest} />
+            </details>
+          </>
+        ) : (
+          <p className="lead" role="alert">
+            {why} 위의 짜 보기와 통 재기는 그대로 쓸 수 있습니다.
+          </p>
+        )}
+      </section>
+
+      <section className="white" id="questions">
+        <h2>사람들이 AI에게 묻는 여덟 가지</h2>
+        <ul className="asks">
+          {QUESTIONS.map((q) => {
+            const said = data?.said.filter((s) => s.slug === q.slug);
+            return (
+              <li key={q.slug}>
+                <Link href={`/q/${q.slug}`} prefetch={false}>
+                  {q.text}
+                </Link>
+                {said && (
+                  <span>
+                    답 {said.length}편, SPF를 적은 답 {said.filter((s) => s.spf).length}편, 양을 말한 답 {said.filter((s) => s.dose).length}편
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="yellow" id="how">
+        <h2>짠 크기를 SPF로 바꾸는 법</h2>
+        <div className="how">
+          <div>
+            <p>
+              SPF는 피부 1㎠에 2mg을 바르고 잰 값입니다. 한국 성인의 얼굴은 여성 {FACE_CM2.여성}㎠, 남성 {FACE_CM2.남성}㎠이니 한 번에 {fullGram("여성").toFixed(2)}~{fullGram("남성").toFixed(2)}g이 필요하고, 한국 피부과에서는 이 양을 500원 동전 크기({COIN_MM}mm)로 가르칩니다. 그래서 짠 크림의 넓이를 동전 넓이와 견줍니다.
+            </p>
+            <p>덜 발랐을 때 SPF가 얼마나 줄어드는지는 논문마다 달라서, 가장 낮게 본 값과 가장 높게 본 값을 함께 적습니다. 낮은 쪽은 50을 바른 비율만큼 거듭제곱한 값이고, 높은 쪽은 비율대로 줄인 값입니다.</p>
+            <p>크림을 동전과 같은 두께로 짰다고 보고, 1ml를 1g으로 셉니다. 피부와 제품마다 실제 값은 다릅니다. 특정 제품의 품질을 판단하지 않으며 의료 조언이 아닙니다.</p>
           </div>
-        </section>
-      )}
-
-      <section className="field yellow regions" id="regions">
-        <h2>우리 동네 고르기</h2>
-        <p className="side">{REGIONS.length}곳에서 이번 주 AI 답에 나온 병의원 이름을 간판으로 읽습니다.</p>
-        <dl>
-          {groups.map(([sido, list]) => (
-            <div key={sido}>
-              <dt>{sido}</dt>
-              <dd>
-                {list.map((r) => (
-                  <Link key={r.slug} href={`/${r.slug}`} prefetch={false}>
-                    {townOf(r)}
-                  </Link>
-                ))}
-              </dd>
-            </div>
+          <table>
+            <caption>SPF 50+ 제품을 얼굴에 짰을 때</caption>
+            <thead>
+              <tr>
+                <th scope="col">지름</th>
+                <th scope="col">SPF</th>
+                <th scope="col">50ml 한 통</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[10, 13, 16, 20, 23, COIN_MM].map((mm) => (
+                <tr key={mm}>
+                  <th scope="row">{mm === COIN_MM ? `${mm}mm (동전)` : `${mm}mm`}</th>
+                  <td>{spfText(spfAt(50, partOf(mm)))}</td>
+                  <td>{daysOf(50, fullGram("여성") * partOf(mm))}일</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3>근거</h3>
+        <ul className="sources">
+          {SOURCES.map((s) => (
+            <li key={s.id}>
+              {s.what}.{" "}
+              <a href={s.url} target="_blank" rel="noreferrer">
+                {s.by}
+              </a>
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
-
-      <section className="field night proof">
-        <h2>
-          간판 얘기를 꺼낸 답은
-          <br />
-          {count.answers}편 중 {count.sign}편
-        </h2>
-        <p className="side">
-          {weekLabel(count.week)}에 {SAMPLE.length}개 지역 피부과를 물은 AI 답입니다. 전문의인지 확인하라고 한 답은 {count.check}편이었지만, 이름으로 가리는 법까지 말한 답은 {count.sign}편이었습니다.
-        </p>
-        <Lights total={count.answers} lit={count.sign} label={`AI 답 ${count.answers}편 가운데 ${count.sign}편이 간판 이름으로 가리는 법을 말함`} />
-        <p className="big">
-          {count.matched}곳 중 {count.none}곳
-        </p>
-        <p className="side">
-          AI가 부르고 신고 자료와 이어진 병의원 가운데 피부과 전문의가 자료에 없는 곳입니다. {count.noneNamed === 0 ? `${count.none}곳 모두` : `그중 ${count.none - count.noneNamed}곳은`} 이름에 ‘피부과’가 없었습니다.
-        </p>
-        <p className="from">
-          센 답(GenRank.com):{" "}
-          {SAMPLE.map((r) => (
-            <a key={r.slug} href={linkOf(r)} target="_blank" rel="noreferrer">
-              {labelOf(r)}
-            </a>
-          ))}
-        </p>
-      </section>
-
-      <Reader asOf={AS_OF} />
-      <Rules />
     </>
+  );
+}
+
+function Quotes({ list }: { list: ReturnType<typeof countAll>["doses"] }) {
+  return (
+    <ul>
+      {list.map((d) => (
+        <li key={d.week + d.ai + d.slug}>
+          <q>{d.quote}</q>
+          <a href={questionLink(d.slug)} target="_blank" rel="noreferrer">
+            {d.ai}, {weekLabel(d.week)}, {QUESTIONS.find((q) => q.slug === d.slug)?.short}
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "name": "clinic-sign-reader",
+  "name": "obaekwon",
   "version": "1.0.0",
   "private": true,
   "description": "간판 읽기: AI가 부른 피부과의 이름으로 전문의가 연 곳인지 읽고, 전화할 말을 정한다 (GenRank.com API)",

@@ -5,13 +5,14 @@ export type RunsResponse = {
   runs: { week_start: string; status: "running" | "completed" | "failed" }[]; // week_start는 일요일(KST)
 };
 
+export type AiAnswer = {
+  model_id: string;
+  response_text: string | null; // AI 답 원문
+  entities: { slug: string; name: string }[]; // 답에 나온 제품
+};
+
 export type QuestionResultsResponse = {
   question: { slug: string; text: string };
   week_start: string;
-  responses: {
-    model_id: string;
-    response_text: string | null; // AI 답 원문
-    entities: { name: string }[]; // 답에 나온 업체
-    citations: { url: string; title: string }[];
-  }[];
+  responses: AiAnswer[];
 };

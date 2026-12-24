@@ -1,7 +1,12 @@
 import type { MetadataRoute } from "next";
-import { REGIONS } from "@/lib/regions";
+import { QUESTIONS } from "@/lib/questions";
 import { SITE } from "@/lib/site";
+import { tryWeek } from "@/lib/week";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return ["", ...REGIONS.map((r) => `/${r.slug}`)].map((path) => ({ url: SITE + path, changeFrequency: "weekly" }));
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { data } = await tryWeek();
+  const paths = ["", ...QUESTIONS.map((q) => `/q/${q.slug}`), ...(data?.products ?? []).map((p) => `/p/${encodeURIComponent(p.slug)}`)];
+  return paths.map((path) => ({ url: SITE + path, lastModified: data?.week, changeFrequency: "weekly" }));
 }

@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { daysOf, fullGram } from "@/lib/dose";
+import type { Week } from "@/lib/week";
+import { MyDays } from "./MyDays";
+
+/** 이번 주 AI 답에 나온 제품. 순위가 아니라 가나다순이다. */
+export function Products({ list }: { list: Week["products"] }) {
+  return (
+    <ul className="products">
+      {list.map((p) => (
+        <li key={p.slug}>
+          <Link href={`/p/${encodeURIComponent(p.slug)}`} prefetch={false}>
+            {p.name}
+          </Link>
+          <span>
+            {p.spf ? `SPF ${p.spf >= 50 ? "50+" : p.spf}` : "SPF는 답에 없음"}
+            {p.ml && ` · ${p.ml}${p.stick ? "g" : "ml"}`} · AI {p.ais.length}곳{p.fresh && " · 이번 주에 처음 나옴"}
+          </span>
+          {p.stick ? (
+            <span>짜지 않고 문질러 바르는 제품</span>
+          ) : p.ml ? (
+            <span>
+              정량이면 {daysOf(p.ml, fullGram("여성"))}일 <MyDays ml={p.ml} />
+            </span>
+          ) : (
+            <span>용량은 답에 없음</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
