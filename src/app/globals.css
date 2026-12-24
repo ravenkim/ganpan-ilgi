@@ -33,7 +33,7 @@ img { display: block; max-width: 100%; height: auto; }
 em { font-style: normal; }
 :focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 .night :focus-visible, .hero :focus-visible, .bar :focus-visible, footer :focus-visible { outline-color: var(--yellow); }
-label:has(> input:focus-visible) { outline: 4px solid var(--blue); outline-offset: 3px; z-index: 2; }
+label:not(.say):has(> input:focus-visible) { outline: 4px solid var(--blue); outline-offset: 3px; z-index: 2; }
 .night label:has(> input:focus-visible) { outline-color: var(--yellow); }
 label > input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 h1, h2 { font-weight: 850; letter-spacing: -0.045em; line-height: 1.06; }
@@ -184,12 +184,13 @@ p { text-wrap: pretty; }
 .streets .btn { width: 100%; background: var(--night-2); color: #fff; }
 
 /* 이름 하나의 화면: 간판이 화면 폭 전체에 걸린다 */
-.only .board { aspect-ratio: auto; height: clamp(340px, 62svh, 640px); }
+.only .board { aspect-ratio: auto; height: clamp(340px, max(62svh, 37vw), 720px); }
 .only .board img { object-position: 50% 50%; }
 .only .name { font-size: min(9.6cqw, 74cqw / var(--len)); }
 .only .answer { padding: clamp(40px, 5vw, 80px) var(--m); }
 .only h3 { font-size: clamp(28px, 1.1rem + 1.6vw, 42px); letter-spacing: -0.035em; line-height: 1.18; }
 .near .btn { margin-top: 40px; grid-column: 1 / span 5; justify-self: start; }
+.again { padding-block: clamp(56px, 6vw, 96px); }
 .again .btn { justify-self: start; margin-top: 28px; }
 .again > p { margin-top: 16px; }
 
