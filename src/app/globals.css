@@ -23,7 +23,7 @@
   --body: 17px;
   --lead: clamp(18px, 1rem + 0.4vw, 22px);
   --head: clamp(29px, 1.1rem + 2.6vw, 56px);
-  --mm: 6px;
+  --mm: calc(100vw / 65); /* 휴대폰 화면의 폭은 65mm 안팎 */
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -74,7 +74,7 @@ header nav { display: flex; gap: 18px; font-size: var(--small); font-weight: 600
 .palm img { width: calc(var(--mm) * 101.6); height: auto; max-width: none; transform: translate(-40.2%, -54.7%); }
 .ring { width: calc(var(--mm) * 26.5); height: calc(var(--mm) * 26.5); border: 2.5px dashed var(--ink); border-radius: 50%; opacity: 0; transition: opacity 0.4s; }
 .ring.on, .ring.got { opacity: 1; }
-.ring.got { border-style: solid; border-color: var(--white); z-index: 1; }
+.ring.got { border-style: solid; z-index: 1; }
 .squeeze.hold .ring:not(.got) { opacity: 0; }
 .ringname { margin-top: calc(var(--mm) * 13.25 - 24px); font-size: var(--small); font-weight: 700; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
 .done .ringname, .auto .ringname { opacity: 1; }
@@ -177,7 +177,8 @@ footer { background: var(--yellow); padding: 64px var(--m) 48px; display: grid; 
   .body h1 { font-size: clamp(38px, 3.9vw, 60px); }
   .label { margin-top: clamp(20px, 5vh, 48px); }
   .label small { font-size: 18px; }
-  .num, .num.long { font-size: clamp(110px, 13vw, 200px); line-height: 1; }
+  .num { font-size: clamp(100px, 12.5vw, 190px); line-height: 1; }
+  .num.long { font-size: clamp(74px, 9.6vw, 148px); line-height: 1.302; }
   .hands { grid-area: 2 / 1; background: var(--yellow); padding: 20px var(--m) 40px; }
   .said { font-size: 18px; max-width: 36em; }
   .press { max-width: 420px; }

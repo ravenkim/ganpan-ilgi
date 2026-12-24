@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useSaved } from "./store";
 
 // 처음 값. 요즘 휴대폰 화면의 폭은 65mm 안팎이고, PC는 CSS가 정한 1인치 96픽셀을 쓴다.
@@ -8,8 +8,8 @@ const guess = () => (matchMedia("(pointer: coarse)").matches ? Math.min(screen.w
 /** 1mm가 화면에서 몇 픽셀인지. 맞춘 적이 있으면 그 값을 쓴다. */
 export function useScale() {
   const [saved, save] = useSaved<number>("scale");
-  const [first, setFirst] = useState(6);
-  useEffect(() => setFirst(guess()), []);
+  const [first, setFirst] = useState(0); // 서버에서는 모른다. 그동안은 globals.css의 --mm을 쓴다
+  useLayoutEffect(() => setFirst(guess()), []);
   return [saved && saved > 2 && saved < 12 ? saved : first, save, !!saved] as const;
 }
 

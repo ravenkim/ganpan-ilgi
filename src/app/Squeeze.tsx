@@ -89,12 +89,12 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
     : `지름 ${mm}mm, 500원 동전의 ${shareText(partOf(mm))}입니다. 얼굴에 필요한 ${fullGram("여성").toFixed(2)}g 가운데 ${(fullGram("여성") * partOf(mm)).toFixed(2)}g.`;
 
   return (
-    <section className={`squeeze ${mode}`} style={{ "--mm": `${scale}px` } as React.CSSProperties}>
+    <section className={`squeeze ${mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
       <div className="body">
         <h1>{title}</h1>
         <p className="label">
           <small>{part ? `내가 짠 만큼이면 (통에는 ${label})` : name ? `${name}, 통에 적힌 값` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
-          <span className={part && range.length > 3 ? "num long" : "num"}>
+          <span className={part && range.length > 4 ? "num long" : "num"}>
             <i>SPF</i> {part ? range : label}
           </span>
         </p>
@@ -103,14 +103,14 @@ export function Squeeze({ title, name, spf = 50, ml = 50, received }: Props) {
       <div className="palm">
         <img src="/art/hand.webp" width={498} height={1134} alt="" />
         <b className="stream" />
-        {received && <i className="ring got" style={{ width: received * scale, height: received * scale }} />}
+        {received && <i className="ring got" style={{ width: `calc(var(--mm) * ${received})`, height: `calc(var(--mm) * ${received})` }} />}
         <i className={part || received ? "ring on" : "ring"} />
         <Cream mm={part ? mmOf(part) : 0} scale={scale} />
         {!enough && <span className="ringname">500원 동전</span>}
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {mode === "done" ? result : running ? "" : received ? `흰 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} />}
+          {mode === "done" ? result : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={mine} />}
         </p>
         <button
           type="button"

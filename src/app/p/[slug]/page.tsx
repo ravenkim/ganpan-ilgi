@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: Props) {
           {weekLabel(week!)} AI 답 {said.length}편에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {dose.length}편입니다.{" "}
           {p.spf ? "" : "답에 SPF가 적혀 있지 않아 50으로 놓고 셉니다. 통에 적힌 값을 확인하세요. "}
           {!p.stick && (p.ml ? `${p.ml}ml 한 통은 정량을 하루 한 번 바르면 ${daysOf(p.ml, fullGram("남성"))}~${daysOf(p.ml, fullGram("여성"))}일입니다. ` : "답에 용량이 적혀 있지 않아 50ml로 셉니다. ")}
-          {p.ml && !p.stick && <MyDays ml={p.ml} />}{p.ml && !p.stick ? " " : ""}어느 제품이든 덜 짜면 똑같이 줄어듭니다.
+          {p.ml && !p.stick && <MyDays ml={p.ml} end="." />}{p.ml && !p.stick ? " " : ""}어느 제품이든 덜 짜면 똑같이 줄어듭니다.
         </p>
         <ul className="asks">
           {QUESTIONS.filter((q) => p.asked.includes(q.slug)).map((q) => (

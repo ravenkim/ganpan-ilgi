@@ -12,27 +12,35 @@ function draw(ctx: CanvasRenderingContext2D, mm: number, px: number) {
   ctx.setTransform(px, 0, 0, px, size / 2, size / 2); // 여기서부터 단위는 mm
   ctx.lineCap = ctx.lineJoin = "round";
 
+  // 사파리의 캔버스에는 filter가 없어, 굵기를 바꿔 옅게 여러 번 겹쳐 가장자리를 흐린다
+  const soft = (blur: number, paint: (grow: number) => void) => {
+    if (!blur) return paint(0);
+    ctx.globalAlpha = 0.32;
+    for (let i = 0; i < 7; i++) paint(blur * (1.5 - i / 2));
+    ctx.globalAlpha = 1;
+  };
+
   // 바깥에서 가운데로 감기며 솟는다. shift만큼 안쪽으로 옮긴 같은 곡선으로 홈과 빛을 그린다
   const turns = Math.max(0.9, r / PITCH);
   const curl = (width: number, color: string, shift: number, blur = 0) => {
     ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.filter = blur ? `blur(${blur * px}px)` : "none";
     ctx.beginPath();
     for (let i = 0; i <= 160; i++) {
       const t = i / 160, q = Math.max(0, (r - 0.2) * (1 - t) - shift), a = 0.9 + t * turns * 2 * Math.PI;
       ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q);
     }
-    ctx.stroke();
-    ctx.filter = "none";
+    soft(blur, (grow) => {
+      ctx.lineWidth = Math.max(0.05, width + grow * 2);
+      ctx.stroke();
+    });
   };
   const disc = (x: number, y: number, radius: number, color: string, blur = 0) => {
     ctx.fillStyle = color;
-    ctx.filter = blur ? `blur(${blur * px}px)` : "none";
-    ctx.beginPath();
-    ctx.arc(x, y, Math.max(0.1, radius), 0, 7);
-    ctx.fill();
-    ctx.filter = "none";
+    soft(blur, (grow) => {
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.1, radius + grow), 0, 7);
+      ctx.fill();
+    });
   };
   const band = Math.min(PITCH, r);
   disc(0.5, 0.9, r, "rgba(92, 42, 20, .4)", 0.5); // 손바닥에 지는 그림자
