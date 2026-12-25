@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doseIn, plain, productsIn, saysSpf, thinIn } from "./read.ts";
+import { doseIn, plain, productsIn, saidIn, toldOf, saysSpf, thinIn } from "./read.ts";
 
 test("얼굴에 바를 양을 크기로 말한 답만 센다", () => {
   assert.deepEqual(doseIn("**충분한 양:** 손가락 두 마디(또는 500원 동전 크기)를 바르세요."), { size: "500원 동전", quote: "충분한 양: 손가락 두 마디(또는 500원 동전 크기)를 바르세요." });
@@ -33,4 +33,10 @@ test("얇게 바르라는 말만 세고 제형 설명과 테스트는 세지 않
   assert.equal(thinIn("- **백탁**: 소량씩 여러 번 나누어 바르세요."), "백탁: 소량씩 여러 번 나누어 바르세요.");
   assert.ok(thinIn("한 번에 많은 양을 바르면 백탁이 생깁니다."));
   for (const text of ["얇게 펴 발리는 제형입니다.", "턱선에 소량 테스트해 보세요.", "선스틱은 한 번에 두껍게 바르지 마세요.", "얇게 나눠 바르되 충분한 양을 쓰세요.", ""]) assert.equal(thinIn(text), null, text);
+});
+
+test("제품이 나온 답과 그중 양을 말한 답을 센다", () => {
+  const answer = (response_text: string, slug: string) => ({ model_id: "openai/gpt-6-luna", response_text, entities: [{ slug, name: slug }] });
+  const said = saidIn([{ slug: "q", responses: [answer("500원 동전 크기로 바르세요.", "a"), answer("SPF 50+입니다.", "a"), answer("좋습니다.", "b")] as never }]);
+  assert.deepEqual(toldOf("a", said), { told: 2, dosed: 1 });
 });

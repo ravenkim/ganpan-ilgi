@@ -51,7 +51,7 @@ export function Bottle({ items }: { items: Item[] }) {
               <option value="">목록에 없음</option>
               {items.map((i) => (
                 <option key={i.name} value={i.name}>
-                  {i.name} {i.ml}ml
+                  {i.name}{!i.guess && ` ${i.ml}ml`}
                 </option>
               ))}
             </select>

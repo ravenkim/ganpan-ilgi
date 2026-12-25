@@ -3,7 +3,7 @@ import { cache } from "react";
 import { rowOf } from "./count.ts";
 import { GenRankError, finishedWeeks, questionResults } from "./genrank.ts";
 import { QUESTIONS } from "./questions.ts";
-import { productsIn, saidIn } from "./read.ts";
+import { productsIn, saidIn, toldOf } from "./read.ts";
 
 const all = (week: string) => Promise.all(QUESTIONS.map(async ({ slug }) => ({ slug, responses: (await questionResults(slug, week)).responses })));
 
@@ -13,11 +13,11 @@ export const thisWeek = cache(async () => {
   // 지난주 답은 '새로 나온 제품'과 집계에만 쓴다. 못 받으면 빼고 보여 준다.
   const last = before ? await all(before).catch(() => null) : null;
   const old = last && new Set(productsIn(last).map((p) => p.slug));
+  const said = saidIn(answers), lastSaid = last && saidIn(last);
   const products = productsIn(answers)
-    .map((p) => ({ ...p, fresh: old ? !old.has(p.slug) : false }))
+    .map((p) => ({ ...p, fresh: old ? !old.has(p.slug) : false, ...toldOf(p.slug, said), before: lastSaid && toldOf(p.slug, lastSaid).told }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko")); // 순위가 아니라 가나다순
-  const said = saidIn(answers);
-  return { week, products, said, rows: [rowOf(week, said), ...(last ? [rowOf(before, saidIn(last))] : [])] };
+  return { week, products, said, rows: [rowOf(week, said), ...(lastSaid ? [rowOf(before, lastSaid)] : [])] };
 });
 
 export type Week = Awaited<ReturnType<typeof thisWeek>>;

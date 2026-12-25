@@ -19,11 +19,12 @@ export default async function Home() {
   const named = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것
   const many = named.slice(0, 6); // 휴대폰에서 길어지지 않게 가나다순 여섯 개만 펴 둔다
   const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
-  const list = tubes.map(({ name, ml, spf }) => ({ name, ml: ml!, spf }));
+  const list = data?.products.filter((p) => p.form === "cream").map(({ slug, name, ml, spf, told, dosed, before }) => ({ slug, name, ml: ml ?? 50, guess: !ml, spf, told, dosed, before })) ?? [];
+  const [now, last] = data?.rows ?? [];
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={`GenRank.com의 AI 답 ${all.answers}편 중 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라는 답 ${all.thins.length}편`} items={list} />
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? `${dayOf(now.week)}에 물은 AI 답 ${data!.said.length}편 중 얼마나 바를지 말한 답은 ${now.doses.length}편입니다${last ? ` (지난주 ${last.doses.length}편)` : ""}` : `GenRank.com의 AI 답 ${all.answers}편 중 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라는 답 ${all.thins.length}편`} items={list} week={now && `${dayOf(now.week)} 주`} />
 
       <section className="night" id="ai">
         <div className="count">
@@ -184,6 +185,9 @@ export default async function Home() {
     </>
   );
 }
+
+/** '2026-12-20' → '12월 20일' */
+const dayOf = (week: string) => weekLabel(week).slice(6, -2);
 
 function Quotes({ list }: { list: Said[] }) {
   return (

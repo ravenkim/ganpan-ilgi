@@ -55,8 +55,10 @@ header nav { display: flex; gap: 18px; font-size: var(--small); font-weight: 600
 .squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 84px); background: var(--sky); overflow: hidden; }
 .body { background: var(--yellow); padding: 16px var(--m) 0; position: relative; z-index: 2; }
 .body h1 { font-size: clamp(21px, 6.6vw, 40px); }
-.label { display: grid; margin-top: 8px; }
-.label small { font-size: var(--small); font-weight: 700; }
+.label { display: grid; }
+.label small { font-size: var(--small); font-weight: 700; min-height: 44px; align-content: center; }
+.label select { min-height: 44px; justify-self: start; field-sizing: content; max-width: 100%; padding: 0 26px 0 0; border: 0; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; text-overflow: ellipsis; cursor: pointer; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0h16L8 10z' fill='%2317140d'/%3E%3C/svg%3E") no-repeat right center; }
+.label option { background: var(--white); }
 .num { font-size: clamp(62px, 20vw, 96px); font-weight: 900; letter-spacing: -0.06em; line-height: 1; white-space: nowrap; }
 .num i { font-size: 0.42em; letter-spacing: -0.03em; }
 .num.long { font-size: clamp(56px, 17vw, 88px); line-height: calc(clamp(62px, 20vw, 96px) / clamp(56px, 17vw, 88px)); line-height: 1.12; }

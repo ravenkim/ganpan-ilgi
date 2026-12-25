@@ -117,3 +117,9 @@ export const saidIn = (answers: { slug: string; responses: AiAnswer[] }[]) =>
   answers.flatMap(({ slug, responses }) =>
     responses.flatMap(({ model_id, response_text: text, entities }) => (text ? [{ slug, ai: aiName(model_id), spf: saysSpf(text), dose: doseIn(text), thin: thinIn(text), names: entities }] : [])),
   );
+
+/** 그 제품이 나온 답이 몇 편이고, 그 가운데 얼굴에 바를 양을 말한 답이 몇 편인지 */
+export function toldOf(slug: string, said: ReturnType<typeof saidIn>) {
+  const mine = said.filter((s) => s.names.some((n) => n.slug === slug));
+  return { told: mine.length, dosed: mine.filter((s) => s.dose).length };
+}

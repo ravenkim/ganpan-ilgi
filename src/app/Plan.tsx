@@ -4,18 +4,20 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { daysOf, fullGram, partOf, timesOf } from "@/lib/dose";
 import { saveCalendar } from "@/lib/ics";
+import { productLink } from "@/lib/questions";
 import { Cream } from "./Cream";
 import { useScale } from "./Scale";
 import { type Mine, type Tube, dayText, today, useSaved } from "./store";
 
-export type Item = { name: string; ml: number; spf: number | null };
+/** 이번 주 AI 답에서 읽은 제품. told = 나온 답, dosed = 그중 바를 양을 말한 답, before = 지난주에 나온 답 */
+export type Item = { slug?: string; name: string; ml: number; spf: number | null; guess?: boolean; told?: number; dosed?: number; before?: number | null };
+export const ANY: Item = { name: "내 선크림", ml: 50, spf: 50 };
 const DAYS = 7;
 
-export function Plan({ items = [], first }: { items?: Item[]; first?: Item }) {
+export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week: string; pick: Item; setPick: (item: Item) => void }) {
   const [log] = useSaved<Mine[]>("log");
   const [tube, saveTube] = useSaved<Tube>("tube");
   const [scale] = useScale();
-  const [pick, setPick] = useState<Item>(first ?? { name: "내 선크림", ml: 50, spf: 50 });
   const [time, setTime] = useState("07:30");
   const [note, setNote] = useState("");
   const [now, setNow] = useState(""); // 오늘 날짜는 서버에서 모른다
@@ -27,7 +29,6 @@ export function Plan({ items = [], first }: { items?: Item[]; first?: Item }) {
   const gram = fullGram("여성");
   const ok = pick.ml >= 5 && pick.ml <= 500;
   const full = ok ? daysOf(pick.ml, gram) : 0, slow = ok ? daysOf(pick.ml, gram * part) : 0;
-  const choices = first ? [first, ...items.filter((i) => i.name !== first.name)] : items;
 
   function keep(alarm: boolean) {
     const empty = today(full);
@@ -55,22 +56,21 @@ export function Plan({ items = [], first }: { items?: Item[]; first?: Item }) {
       )}
 
       <form onSubmit={(e) => (e.preventDefault(), keep(true))}>
-        {choices.length > 0 && (
+        {items.length > 0 ? (
           <label className="wide">
             내 선크림 (이번 주 AI가 권한 것)
-            <select value={choices.some((i) => i.name === pick.name) ? pick.name : ""} onChange={(e) => (setNote(""), setPick(choices.find((i) => i.name === e.target.value) ?? { name: "내 선크림", ml: pick.ml || 50, spf: 50 }))}>
-              <option value="">목록에 없음</option>
-              {choices.map((i) => (
-                <option key={i.name} value={i.name}>
-                  {i.name} {i.ml}ml
-                </option>
-              ))}
-            </select>
+            <Pick items={items} pick={pick} setPick={(i) => (setNote(""), setPick(i))} none="목록에 없음" />
           </label>
-        )}
+        ) : pick !== ANY && <h3 className="wide">{pick.name}</h3>}
+        {pick.told ? (
+          <p className="wide">
+            {week} AI 답 {pick.told}편에 이 선크림이 나왔고, 얼마나 바를지 말한 답은 {pick.dosed}편입니다.{pick.before != null && ` 지난주에는 ${pick.before}편이었습니다.`}{" "}
+            <a href={productLink(pick.slug!)} target="_blank" rel="noreferrer">GenRank.com에서 보기</a>
+          </p>
+        ) : null}
         <label>
-          용량(ml)
-          <input type="number" inputMode="numeric" min={5} max={500} required value={pick.ml || ""} onChange={(e) => (setNote(""), setPick({ ...pick, ml: Number(e.target.value) }))} />
+          용량(ml){pick.guess && ", 통에서 확인"}
+          <input type="number" inputMode="numeric" min={5} max={500} required value={pick.ml || ""} onChange={(e) => (setNote(""), setPick({ ...pick, ml: Number(e.target.value), guess: false }))} />
         </label>
         <label>
           아침 알림
@@ -104,5 +104,19 @@ export function Plan({ items = [], first }: { items?: Item[]; first?: Item }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** 이번 주 AI 답에 나온 선크림에서 내 통 고르기. 순위가 아니라 가나다순이다. */
+export function Pick({ items, pick, setPick, none }: { items: Item[]; pick: Item; setPick: (item: Item) => void; none: string }) {
+  return (
+    <select aria-label="내 선크림" value={items.some((i) => i.name === pick.name) ? pick.name : ""} onChange={(e) => setPick(items.find((i) => i.name === e.target.value) ?? ANY)}>
+      <option value="">{none}</option>
+      {items.map((i) => (
+        <option key={i.name} value={i.name}>
+          {i.name}{!i.guess && ` ${i.ml}ml`}
+        </option>
+      ))}
+    </select>
   );
 }

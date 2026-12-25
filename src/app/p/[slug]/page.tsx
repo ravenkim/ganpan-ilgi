@@ -41,7 +41,6 @@ export default async function ProductPage({ params }: Props) {
       </>
     );
   if (!p) notFound();
-  const dose = said.filter((s) => s.dose);
   const label = p.spf ?? 50;
 
   return (
@@ -70,13 +69,13 @@ export default async function ProductPage({ params }: Props) {
           </Link>
         </section>
       ) : (
-        <Squeeze title="이 선크림을 바르는 만큼 짜 보세요" name={p.name} spf={p.spf} ml={p.ml ?? 50} />
+        <Squeeze title="이 선크림을 바르는 만큼 짜 보세요" week={weekLabel(week!).slice(6)} item={{ slug: p.slug, name: p.name, ml: p.ml ?? 50, guess: !p.ml, spf: p.spf, told: p.told, dosed: p.dosed, before: p.before }} />
       )}
 
       <section className="white">
         <h2>{p.form !== "cream" ? "이번 주 AI가 한 말" : p.name}</h2>
         <p className="lead">
-          {weekLabel(week!)} AI 답 {said.length}편에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {dose.length}편입니다.{" "}
+          {weekLabel(week!)} AI 답 {p.told}편에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {p.dosed}편입니다.{" "}
           {p.spf || p.form === "other" ? "" : "답에 SPF가 적혀 있지 않아 50으로 놓고 셉니다. 통에 적힌 값을 확인하세요. "}
           {p.form === "cream" && (p.ml ? `${p.ml}ml 한 통은 정량을 하루 한 번 바르면 ${daysOf(p.ml, fullGram("남성"))}~${daysOf(p.ml, fullGram("여성"))}일입니다. ` : "답에 용량이 적혀 있지 않아 50ml로 셉니다. ")}
           {p.ml && p.form === "cream" && <MyDays ml={p.ml} end="." />}{p.form === "cream" && " 어느 제품이든 덜 짜면 똑같이 줄어듭니다."}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { fullGram, mmOf, partOf, spfLabel, spfLeft, timesOf } from "@/lib/dose";
 import { Cream } from "./Cream";
-import { type Item, Plan } from "./Plan";
+import { ANY, type Item, Pick, Plan } from "./Plan";
 import { Calibrate, useScale } from "./Scale";
 import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
 
@@ -12,10 +12,12 @@ const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 �
 const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
 
-type Props = { title: ReactNode; intro?: string; name?: string; spf?: number | null; ml?: number; received?: number; items?: Item[] };
+type Props = { title: ReactNode; intro?: string; item?: Item; received?: number; items?: Item[]; week?: string };
 
-export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received, items }: Props) {
-  const spf = known ?? 50; // 답에 SPF가 없던 제품
+export function Squeeze({ title, intro, item, received, items = [], week = "이번 주" }: Props) {
+  const [pick, setPick] = useState<Item>(item ?? ANY);
+  const [tube] = useSaved<Tube>("tube");
+  const spf = pick.spf ?? 50; // 답에 SPF가 없던 제품
   const [part, setPart] = useState(0);
   const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done">("idle");
   const [sent, setSent] = useState("");
@@ -24,6 +26,11 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
   const now = useRef(0);
   const before = (log ?? []).filter((d) => d.date !== today()); // 하루에 하나만 남긴다
   const running = mode === "hold" || mode === "auto";
+
+  // 기억해 둔 통이 있으면 그 통으로 짠다
+  useEffect(() => {
+    if (tube && !item) setPick(items.find((i) => i.name === tube.name) ?? { name: tube.name, ml: tube.ml, spf: tube.spf });
+  }, [tube]);
 
   // 누르는 동안 한 프레임씩 짠다
   useEffect(() => {
@@ -69,7 +76,7 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
   }
   async function send() {
     const url = `${location.origin}/s/${mm}`;
-    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF 50+인데 이만큼이면 ${spfLeft(50, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
+    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${spfLeft(spf, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
@@ -99,7 +106,11 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
       <div className="body">
         <h1>{title}</h1>
         <p className="label">
-          <small>{part ? `내가 짠 만큼 어림하면 (통에는 ${label})` : name ? `${name}, ${known ? "통에 적힌 값" : "답에 SPF가 없어 50으로 셈"}` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
+          {!part && items.length ? (
+            <Pick items={items} pick={pick} setPick={setPick} none={`AI가 권한 ${items.length}개에서 내 통 고르기`} />
+          ) : (
+            <small>{part ? `내가 짠 만큼 어림하면 (통에는 ${label})` : item ? `${item.name}, ${item.spf ? "통에 적힌 값" : "답에 SPF가 없어 50으로 셈"}` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
+          )}
           <span className={part && range.length > 4 ? "num long" : "num"}>
             <i>SPF</i> {part ? range : label}
           </span>
@@ -116,7 +127,7 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
         </p>
         <button
           type="button"
@@ -169,14 +180,16 @@ export function Squeeze({ title, intro, name, spf: known = 50, ml = 50, received
         </div>
       </div>
     </section>
-    <Plan items={items} first={name ? { name, ml, spf: known } : undefined} />
+    <Plan items={items} week={week} pick={pick} setPick={setPick} />
     </>
   );
 }
 
 /** 짜기 전에 보이는 한 줄: 다시 온 사람에게는 지난번 것을 */
-function Before({ mine, intro }: { mine?: Mine; intro?: string }) {
+function Before({ mine, intro, pick, week }: { mine?: Mine; intro?: string; pick: Item; week: string }) {
   const [tube] = useSaved<Tube>("tube");
+  if (pick.told && pick.name !== tube?.name)
+    return <>{week} AI 답 {pick.told}편에 나온 선크림입니다. 얼마나 바를지 말한 답은 {pick.dosed}편입니다.{!pick.spf && " SPF는 답에 없어 50으로 셉니다."}</>;
   if (tube) {
     const used = daysBetween(tube.date, today()) * tube.perDay * fullGram(tube.face);
     const left = Math.max(0, tube.ml * tube.left - used);
