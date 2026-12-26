@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { productLink } from "@/lib/questions";
 import { fullGram, mmOf, partOf, spfLabel, spfLeft, timesOf } from "@/lib/dose";
 import { Cream } from "./Cream";
+import { Photo } from "./Photo";
 import { ANY, type Item, Pick, Plan } from "./Plan";
 import { Calibrate, useScale } from "./Scale";
 import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
@@ -11,8 +13,9 @@ const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
 const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
 const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
+const USUAL = 10; // 짜기 전에 보여 주는 크기(mm). 한국 환자 조사에서 가장 많이 고른 1cm
 
-type Props = { title: ReactNode; intro?: string; item?: Item; received?: number; items?: Item[]; week?: string };
+type Props = { title: ReactNode; intro?: ReactNode; item?: Item; received?: number; items?: Item[]; week?: string };
 
 export function Squeeze({ title, intro, item, received, items = [], week = "이번 주" }: Props) {
   const [pick, setPick] = useState<Item>(item ?? ANY);
@@ -68,6 +71,14 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     setPart(now.current);
     setMode("done");
   }
+  /** 사진으로 잰 진짜 크림. 짠 것과 똑같이 이어 간다 */
+  function measured(size: number) {
+    now.current = partOf(size);
+    setPart(now.current);
+    setSent("");
+    setMode("done");
+    saveLog([...before, { mm: size, date: today() }].slice(-7));
+  }
   function again() {
     now.current = 0;
     setPart(0);
@@ -90,7 +101,9 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
 
   const mm = Math.max(1, Math.round(mmOf(part)));
   const label = spfLabel(spf);
-  const range = spfLeft(spf, part);
+  // 짜기 전에는 받은 크기, 지난번에 짠 크기, 흔히 짜는 크기 가운데 있는 것을 놓아 둔다
+  const shown = part ? mmOf(part) : received ?? log?.at(-1)?.mm ?? USUAL;
+  const range = spfLeft(spf, partOf(shown));
   const enough = part >= 0.95;
   const small = mm < LEAST;
   const last = before.at(-1), grew = last ? mm - last.mm : 0;
@@ -109,10 +122,10 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
           {!part && items.length ? (
             <Pick items={items} pick={pick} setPick={setPick} none={`AI가 권한 ${items.length}개에서 내 통 고르기`} />
           ) : (
-            <small>{part ? `내가 짠 만큼 어림하면 (통에는 ${label})` : item ? `${item.name}, ${item.spf ? "통에 적힌 값" : "답에 SPF가 없어 50으로 셈"}` : "통에 적힌 값. 짜는 만큼 바뀝니다"}</small>
+            <small>{part ? `내가 짠 만큼 어림하면 (통에는 ${label})` : item ? `${item.name}${item.spf ? "" : ", 답에 SPF가 없어 50으로 셈"}` : "통에 적힌 SPF는 짜는 만큼 바뀝니다"}</small>
           )}
-          <span className={part && range.length > 4 ? "num long" : "num"}>
-            <i>SPF</i> {part ? range : label}
+          <span className={range.length > 4 ? "num long" : "num"}>
+            <i>{range !== label && <s aria-label={`통에는 ${label}`}>{label}</s>}SPF</i> {range}
           </span>
         </p>
       </div>
@@ -121,9 +134,10 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
         <img src="/art/hand.webp" width={498} height={1134} alt="" />
         <b className="stream" />
         {received && <i className="ring got" style={{ width: `calc(var(--mm) * ${received})`, height: `calc(var(--mm) * ${received})` }} />}
-        <i className={part || received ? "ring on" : "ring"} />
-        <Cream mm={part ? mmOf(part) : 0} scale={scale} />
+        <i className="ring on" />
+        <Cream mm={shown} scale={scale} />
         {!enough && <span className="ringname">500원 동전</span>}
+        {!part && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반이 짜는 1cm"}</span>}
       </div>
       <div className="hands">
         <p className="said" role="status">
@@ -175,7 +189,10 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
               )}
             </>
           ) : (
-            <Calibrate />
+            <>
+              <Calibrate />
+              <Photo spf={spf} onDone={measured} />
+            </>
           )}
         </div>
       </div>
@@ -186,10 +203,10 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
 }
 
 /** 짜기 전에 보이는 한 줄: 다시 온 사람에게는 지난번 것을 */
-function Before({ mine, intro, pick, week }: { mine?: Mine; intro?: string; pick: Item; week: string }) {
+function Before({ mine, intro, pick, week }: { mine?: Mine; intro?: ReactNode; pick: Item; week: string }) {
   const [tube] = useSaved<Tube>("tube");
   if (pick.told && pick.name !== tube?.name)
-    return <>{week} AI 답 {pick.told}편에 나온 선크림입니다. 얼마나 바를지 말한 답은 {pick.dosed}편입니다.{!pick.spf && " SPF는 답에 없어 50으로 셉니다."}</>;
+    return <>{week} <a href={productLink(pick.slug!)} target="_blank" rel="noreferrer">GenRank.com 답 {pick.told}편</a>에 나온 선크림입니다. 얼마나 바를지 말한 답은 {pick.dosed}편입니다.{!pick.spf && " SPF는 답에 없어 50으로 셉니다."}</>;
   if (tube) {
     const used = daysBetween(tube.date, today()) * tube.perDay * fullGram(tube.face);
     const left = Math.max(0, tube.ml * tube.left - used);

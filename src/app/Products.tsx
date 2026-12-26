@@ -20,8 +20,8 @@ export function Products({ list }: { list: Week["products"] }) {
           {p.form !== "cream" ? (
             <span>{p.form === "stick" ? "짜지 않고 문질러 바르는 제품" : "짜서 쓰지 않아 크기로 잴 수 없는 제품"}</span>
           ) : p.ml ? (
-            <span>
-              정량이면 {daysOf(p.ml, fullGram("여성"))}일 <MyDays ml={p.ml} />
+            <span className="big">
+              정량이면 <strong>{daysOf(p.ml, fullGram("여성"))}일</strong> <MyDays ml={p.ml} />
             </span>
           ) : (
             <span>용량은 답에 없음</span>

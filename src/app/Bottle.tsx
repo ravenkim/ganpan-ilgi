@@ -2,11 +2,10 @@
 // 지금 쓰는 통으로 재기: 줄어든 양과 지난 날로 한 번에 바른 양을 거꾸로 구한다.
 import { useEffect, useState } from "react";
 import { FACE_CM2, type Face, daysOf, fullGram, gramPerUse, mmOf, spfAt, spfText } from "@/lib/dose";
-import { saveCalendar } from "@/lib/ics";
 import { Cream } from "./Cream";
 import type { Item } from "./Plan";
 import { useScale } from "./Scale";
-import { type Tube, dayText, daysBetween, today, useSaved } from "./store";
+import { type Tube, dayText, daysBetween, openCalendar, today, useSaved } from "./store";
 
 export function Bottle({ items }: { items: Item[] }) {
   const [saved, save] = useSaved<Tube>("tube");
@@ -32,8 +31,6 @@ export function Bottle({ items }: { items: Item[] }) {
   const shouldLeft = Math.max(0, 1 - days / right);
   const more = Math.floor((t.ml * t.left) / (full * t.perDay)); // 오늘부터 정량으로
   const empty = t.opened ? today(more) : "";
-
-  const calendar = () => saveCalendar([{ day: empty, title: `${t.name} 다 써야 하는 날`, note: "이날까지 통이 비지 않았다면 정량보다 덜 바른 것입니다." }]);
 
   return (
     <div className="bottle">
@@ -131,7 +128,7 @@ export function Bottle({ items }: { items: Item[] }) {
                 이 통 저장
               </button>}
               {t.left > 0 && (
-                <button type="button" className="text" onClick={calendar}>
+                <button type="button" className="text" onClick={() => openCalendar({ end: empty, name: t.name })}>
                   다 쓰는 날을 달력에
                 </button>
               )}

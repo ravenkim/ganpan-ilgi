@@ -43,6 +43,9 @@ export function useSaved<T>(key: string): [T | null, (value: T) => void] {
   return [value, save];
 }
 
+/** 달력 파일을 연다. 휴대폰은 달력에 넣을지 묻고, PC는 내려받는다. */
+export const openCalendar = (q: Record<string, string>) => location.assign(`/suncream.ics?${new URLSearchParams(q)}`);
+
 export type Mine = { mm: number; date: string };
 export type Tube = { name: string; ml: number; spf: number; opened: string; left: number; perDay: number; face: "여성" | "남성"; date: string };
 

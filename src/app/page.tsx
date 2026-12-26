@@ -24,7 +24,11 @@ export default async function Home() {
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? `${dayOf(now.week)}에 물은 AI 답 ${data!.said.length}편 중 얼마나 바를지 말한 답은 ${now.doses.length}편입니다${last ? ` (지난주 ${last.doses.length}편)` : ""}` : `GenRank.com의 AI 답 ${all.answers}편 중 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라는 답 ${all.thins.length}편`} items={list} week={now && `${dayOf(now.week)} 주`} />
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? (
+        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 바를 양을 말한 답은 {now.doses.length}편{last && ` (지난주 ${last.doses.length}편)`}</>
+      ) : (
+        <><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com의 AI 답 {all.answers}편</a> 중 바를 양을 말한 답 {all.doses.length}편, 얇게 바르라는 답 {all.thins.length}편</>
+      )} items={list} week={now && `${dayOf(now.week)} 주`} />
 
       <section className="night" id="ai">
         <div className="count">
@@ -125,12 +129,15 @@ export default async function Home() {
                   {q.text}
                 </Link>
                 {said && (
-                  <span>
-                    답 {said.length}편, SPF를 적은 답 {said.filter((s) => s.spf).length}편, 양을 말한 답 {said.filter((s) => s.dose).length}편.{" "}
-                    <a href={questionLink(q.slug)} target="_blank" rel="noreferrer">
+                  <>
+                    <span>답 {said.length}편 가운데 SPF를 적은 답 {said.filter((s) => s.spf).length}편</span>
+                    <span className="big">
+                      양을 말한 답 <strong>{said.filter((s) => s.dose).length}편</strong>
+                    </span>
+                    <a href={questionLink(q.slug)} target="_blank" rel="noreferrer" aria-label={`${q.text} GenRank.com 답 원문`}>
                       GenRank.com 답 원문
                     </a>
-                  </span>
+                  </>
                 )}
               </li>
             );

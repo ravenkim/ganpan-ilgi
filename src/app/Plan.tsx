@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { daysOf, fullGram, partOf, timesOf } from "@/lib/dose";
-import { saveCalendar } from "@/lib/ics";
 import { productLink } from "@/lib/questions";
 import { Cream } from "./Cream";
-import { useScale } from "./Scale";
-import { type Mine, type Tube, dayText, today, useSaved } from "./store";
+import { Calibrate, useScale } from "./Scale";
+import { type Mine, type Tube, dayText, openCalendar, today, useSaved } from "./store";
 
 /** 이번 주 AI 답에서 읽은 제품. told = 나온 답, dosed = 그중 바를 양을 말한 답, before = 지난주에 나온 답 */
 export type Item = { slug?: string; name: string; ml: number; spf: number | null; guess?: boolean; told?: number; dosed?: number; before?: number | null };
@@ -17,7 +16,7 @@ const DAYS = 7;
 export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week: string; pick: Item; setPick: (item: Item) => void }) {
   const [log] = useSaved<Mine[]>("log");
   const [tube, saveTube] = useSaved<Tube>("tube");
-  const [scale] = useScale();
+  const [scale, , fitted] = useScale();
   const [time, setTime] = useState("07:30");
   const [note, setNote] = useState("");
   const [now, setNow] = useState(""); // 오늘 날짜는 서버에서 모른다
@@ -31,14 +30,9 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
   const full = ok ? daysOf(pick.ml, gram) : 0, slow = ok ? daysOf(pick.ml, gram * part) : 0;
 
   function keep(alarm: boolean) {
-    const empty = today(full);
     saveTube({ name: pick.name, ml: pick.ml, spf: pick.spf ?? 50, opened: now, left: 1, perDay: 1, face: "여성", date: now });
-    if (alarm)
-      saveCalendar([
-        { day: today(1), time, times: DAYS, title: "선크림 500원 동전만큼", note: `평소만큼 짜서 재 보기: ${location.origin}` },
-        { day: empty, title: `${pick.name} 다 써야 하는 날`, note: "이날까지 통이 비지 않았다면 정량보다 덜 바른 것입니다." },
-      ]);
-    setNote(`${alarm ? "달력 파일을 열면 알림이 들어갑니다. " : ""}이 통을 기억했습니다. 다음에 열면 얼마나 남아 있어야 하는지 먼저 보입니다.`);
+    if (alarm) openCalendar({ from: today(1), time, end: today(full), name: pick.name });
+    setNote(`${alarm ? "달력에 추가를 누르면 알림이 들어갑니다. " : ""}이 통을 기억했습니다. 다음에 열면 얼마나 남아 있어야 하는지 먼저 보입니다.`);
   }
 
   return (
@@ -54,6 +48,7 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
           ))}
         </div>
       )}
+      {!fitted && <div>크림은 이 화면의 크기를 어림해 그렸습니다. <Calibrate>동전이나 카드로 맞추기</Calibrate></div>} {/* p 안에는 dialog를 둘 수 없다 */}
 
       <form onSubmit={(e) => (e.preventDefault(), keep(true))}>
         {items.length > 0 ? (
