@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { REPO, SITE } from "@/lib/site";
+import { Mornings } from "./Mornings";
 import "./globals.css";
+import "./phone.css";
+import "./wide.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -21,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/" prefetch={false} className="brand">
             오백원어치
           </Link>
+          <Mornings />
           <nav>
             <Link href="/#tube" prefetch={false}>내 통</Link>
             <Link href="/#products" prefetch={false}>제품</Link>
@@ -30,6 +34,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main>{children}</main>
         <footer>
           <p className="mark">통에 적힌 SPF는 500원 동전만큼 짠 사람의 것입니다.</p>
+          <nav>
+            <Link href="/#ai" prefetch={false}>AI 답</Link>
+            <Link href="/#tube" prefetch={false}>쓰던 통</Link>
+            <Link href="/#products" prefetch={false}>제품</Link>
+            <Link href="/#questions" prefetch={false}>질문</Link>
+            <Link href="/#how" prefetch={false}>계산법</Link>
+          </nav>
           <p>
             AI 답 출처:{" "}
             <a href="https://www.genrank.com/ko-kr/c/products-beauty-suncare" target="_blank" rel="noreferrer">

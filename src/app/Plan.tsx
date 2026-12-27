@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
 import { daysOf, fullGram, partOf, timesOf } from "@/lib/dose";
 import { productLink } from "@/lib/questions";
 import { Cream } from "./Cream";
+import { DAYS } from "./Mornings";
 import { Calibrate, useScale } from "./Scale";
 import { type Mine, type Tube, dayText, openCalendar, today, useSaved } from "./store";
 
 /** 이번 주 AI 답에서 읽은 제품. told = 나온 답, dosed = 그중 바를 양을 말한 답, before = 지난주에 나온 답 */
 export type Item = { slug?: string; name: string; ml: number; spf: number | null; guess?: boolean; told?: number; dosed?: number; before?: number | null };
 export const ANY: Item = { name: "내 선크림", ml: 50, spf: 50 };
-const DAYS = 7;
 
 export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week: string; pick: Item; setPick: (item: Item) => void }) {
   const [log] = useSaved<Mine[]>("log");
@@ -77,27 +77,25 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
             {!enough && <small>지금처럼 짜면 {slow > 730 ? "2년이 넘어도" : now ? `${dayText(today(slow), now)}까지` : `${slow}일 동안`} 남습니다.</small>}
           </>}
         </p>
-        <button className="main wide" disabled={!ok || !now}>내일부터 이레, 아침 알림 받기</button>
+        <button className="main wide" disabled={!ok || !now}>내일부터 7일, 아침 알림 받기</button>
         <button type="button" className="text wide" disabled={!ok || !now} onClick={() => keep(false)}>
           알림 없이 이 통만 기억하기
         </button>
         {(note || tube) && <p className="wide">{note || <>지금 기억하는 통은 {tube!.name} {tube!.ml}ml입니다. <Link href="/#tube" prefetch={false}>남은 양 재기</Link></>}</p>}
       </form>
 
-      {log && (
-        <div className="week">
-          <h3>이레 동안 짠 크기</h3>
+      <div className="week" id="week">
+          <h3>7일 동안 짠 크기</h3>
           <ol>
-            {Array.from({ length: DAYS }, (_, i) => log[i]).map((d, i) => (
+            {Array.from({ length: DAYS }, (_, i) => log?.[i]).map((d, i) => (
               <li key={i}>
                 <span>{d && <i style={{ width: `${(d.mm / 26.5) * 100}%` }} />}</span>
                 {d ? <>{d.mm}mm<small>{Number(d.date.slice(5, 7))}.{Number(d.date.slice(8))}</small></> : <small>{i + 1}일째</small>}
               </li>
             ))}
           </ol>
-          <p>점선은 500원 동전입니다. 하루에 하나씩, 이 기기에만 남습니다.</p>
-        </div>
-      )}
+          <p>{log ? "점선은 500원 동전입니다. 내일 아침에 짜면 옆 고리에 나란히 놓입니다." : "오늘 짜면 첫 고리에 놓입니다. 점선은 500원 동전입니다."} 하루에 하나씩, 이 기기에만 남습니다.</p>
+      </div>
     </section>
   );
 }

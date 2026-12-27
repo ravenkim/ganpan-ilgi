@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { type Said, countAll } from "@/lib/count";
-import { COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
+import { COINS, COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
 import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
 import { SOURCES } from "@/lib/sources";
 import { tryWeek, weekLabel } from "@/lib/week";
@@ -21,35 +21,37 @@ export default async function Home() {
   const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
   const list = data?.products.filter((p) => p.form === "cream").map(({ slug, name, ml, spf, told, dosed, before }) => ({ slug, name, ml: ml ?? 50, guess: !ml, spf, told, dosed, before })) ?? [];
   const [now, last] = data?.rows ?? [];
+  // 이번 주 답이 500원보다 작은 동전을 정량이라고 했으면 첫 화면에서 그만큼 짜 볼 수 있게 한다
+  const low = now?.doses.find((d) => COINS[d.size] < COIN_MM);
+  const loud = all.ais[0]; // 충분히 바르라고만 가장 많이 말한 AI
 
   return (
     <>
       <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? (
-        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 바를 양을 말한 답은 {now.doses.length}편{last && ` (지난주 ${last.doses.length}편)`}</>
+        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 {low ? `${now.doses.length}편만 얼마나 바를지 말했고,` : `얼마나 바를지 말한 답은 ${now.doses.length}편${last ? ` (지난주 ${last.doses.length}편)` : ""}`}</>
       ) : (
-        <><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com의 AI 답 {all.answers}편</a> 중 바를 양을 말한 답 {all.doses.length}편, 얇게 바르라는 답 {all.thins.length}편</>
-      )} items={list} week={now && `${dayOf(now.week)} 주`} />
+        <><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com의 AI 답 {all.answers}편</a> 중 얼마나 바를지 말한 답은 {all.doses.length}편입니다.</>
+      )} items={list} week={now && `${dayOf(now.week)} 주`} coin={low && { name: low.size.replace(" 동전", ""), mm: COINS[low.size] }} />
 
       <section className="night" id="ai">
         <div className="count">
-          <h2>
-            AI는 얼마나 바르라는 말보다 얇게 바르라는 말을 더 했습니다
-          </h2>
-          <Dots total={all.answers} lit={all.doses.length} thin={all.thins.length} label={`AI 답 ${all.answers}편 가운데 바를 양을 말한 답 ${all.doses.length}편, 얇게 바르라고만 한 답 ${all.thins.length}편`} />
+          <h2>{loud.ai}: ‘충분히 바르세요’ {loud.vague}편, 얼마인지는 {loud.doses}편</h2>
+          <Dots total={all.answers} lit={all.doses.length} vague={all.vague.length} label={`AI 답 ${all.answers}편 가운데 얼마나 바를지 말한 답 ${all.doses.length}편, 충분히 바르라고만 한 답 ${all.vague.length}편`} />
           <p className="lead">
-            {weekLabel(all.from)}부터 {weekLabel(all.to)}까지 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편입니다. {all.spf}편이 SPF를 적었지만, 그 SPF가 나오게 얼마나 바를지 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다. 흰 점 {all.thins.length}편은 양은 말하지 않고 소량씩, 얇게, 한 번에 많이 바르지 말라고 했습니다. 출처:{" "}
+            {weekLabel(all.from)}부터 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편입니다. SPF를 적은 답이 {all.spf}편인데, 얼마나 바를지 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다. 흰 점 {all.vague.length}편은 충분히 바르라고만 했습니다. 출처:{" "}
             <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
               GenRank.com 선케어
             </a>
           </p>
         </div>
         <table className="ais">
-          <caption>얼마나 바를지 한 번도 말하지 않은 AI가 {all.ais.filter((a) => !a.doses).length}곳입니다</caption>
+          <caption>AI {all.ais.length}곳의 답을 모두 읽고 센 것</caption>
           <thead>
             <tr>
               <th scope="col">{all.weeks}주 합계</th>
               <th scope="col">답</th>
-              <th scope="col">양을 말한 답</th>
+              <th scope="col">‘충분히’만</th>
+              <th scope="col">얼마인지</th>
             </tr>
           </thead>
           <tbody>
@@ -57,13 +59,22 @@ export default async function Home() {
               <tr key={a.ai}>
                 <th scope="row">{a.ai}</th>
                 <td>{a.answers}편</td>
+                <td>{a.vague}편</td>
                 <td>{a.doses}편</td>
               </tr>
             ))}
           </tbody>
         </table>
         <div className="quotes">
-          <h3>얼마나 바를지 말한 {all.doses.length}편. {all.sizes[0][1]}편은 {all.sizes[0][0]}, 나머지는 제각각입니다</h3>
+          <h3>‘충분히’라고만 한 {all.vague.length}편</h3>
+          <Quotes list={all.vague.slice(0, 2)} />
+          <details>
+            <summary>나머지 {all.vague.length - 2}편 보기</summary>
+            <Quotes list={all.vague.slice(2)} />
+          </details>
+        </div>
+        <div className="quotes">
+          <h3>얼마인지 말한 {all.doses.length}편도 크기가 {all.sizes.length}가지입니다</h3>
           <p className="sizes">
             {all.sizes.map(([size, n]) => (
               <span key={size}>
@@ -71,17 +82,21 @@ export default async function Home() {
               </span>
             ))}
           </p>
-          <Quotes list={all.doses.slice(0, 2)} />
+          <table className="said-coins">
+            <caption>AI 말대로 짜면 SPF 50+는</caption>
+            <tbody>
+              {all.sizes.filter(([size]) => COINS[size]).map(([size, n]) => (
+                <tr key={size}>
+                  <th scope="row">{size} ({n}편)</th>
+                  <td>{spfLeft(50, partOf(COINS[size]))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Quotes list={[...all.doses.filter((d) => COINS[d.size] < COIN_MM), ...all.doses.filter((d) => d.size === all.sizes[0][0])].slice(0, 2)} />
           <details>
-            <summary>나머지 {all.doses.length - 2}편 보기</summary>
-            <Quotes list={all.doses.slice(2)} />
-          </details>
-        </div>
-        <div className="quotes">
-          <h3>얇게 바르라고 한 {all.thins.length}편. 나눠 발라도 되지만, 합쳐서 얼마인지는 적지 않았습니다</h3>
-          <details>
-            <summary>{all.thins.length}편의 문장 보기</summary>
-            <Quotes list={all.thins} />
+            <summary>{all.doses.length}편 모두 보기</summary>
+            <Quotes list={all.doses} />
           </details>
         </div>
       </section>

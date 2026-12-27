@@ -31,7 +31,7 @@ export const icsText = (entries: Entry[], stamp: number, id: string) =>
 
 const isDay = (v: string | null): v is string => /^20\d\d-\d\d-\d\d$/.test(v ?? "") && !Number.isNaN(Date.parse(v!)) && new Date(v!).toISOString().startsWith(v!);
 
-/** 주소의 값으로 일정을 만든다: end(통이 비는 날), name(선크림), from과 time(이레 알림을 시작할 날과 시각). 잘못된 값이면 null */
+/** 주소의 값으로 일정을 만든다: end(통이 비는 날), name(선크림), from과 time(7일 알림을 시작할 날과 시각). 잘못된 값이면 null */
 export function entriesOf(q: URLSearchParams, site: string): Entry[] | null {
   const end = q.get("end"), from = q.get("from"), time = q.get("time");
   const name = (q.get("name") ?? "").trim().slice(0, 60) || "내 선크림";

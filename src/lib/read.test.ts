@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doseIn, plain, productsIn, saidIn, toldOf, saysSpf, thinIn } from "./read.ts";
+import { doseIn, plain, productsIn, saidIn, toldOf, saysSpf, enoughIn } from "./read.ts";
 
 test("얼굴에 바를 양을 크기로 말한 답만 센다", () => {
   assert.deepEqual(doseIn("**충분한 양:** 손가락 두 마디(또는 500원 동전 크기)를 바르세요."), { size: "500원 동전", quote: "충분한 양: 손가락 두 마디(또는 500원 동전 크기)를 바르세요." });
@@ -29,10 +29,10 @@ test("제품의 SPF와 용량은 그 이름이 적힌 줄에서만 읽는다", (
   assert.deepEqual(list[0].ais, ["ChatGPT", "Claude"]);
 });
 
-test("얇게 바르라는 말만 세고 제형 설명과 테스트는 세지 않는다", () => {
-  assert.equal(thinIn("- **백탁**: 소량씩 여러 번 나누어 바르세요."), "백탁: 소량씩 여러 번 나누어 바르세요.");
-  assert.ok(thinIn("한 번에 많은 양을 바르면 백탁이 생깁니다."));
-  for (const text of ["얇게 펴 발리는 제형입니다.", "턱선에 소량 테스트해 보세요.", "선스틱은 한 번에 두껍게 바르지 마세요.", "얇게 나눠 바르되 충분한 양을 쓰세요.", ""]) assert.equal(thinIn(text), null, text);
+test("충분히 바르라는 말만 세고 흡수, 제형, 테스트는 세지 않는다", () => {
+  assert.equal(enoughIn("- **바르는 법**: 외출 15분 전 충분히 바르고 덧바르세요."), "바르는 법: 외출 15분 전 충분히 바르고 덧바르세요.");
+  assert.ok(enoughIn("충분한 양을 고르게 발라 주세요."));
+  for (const text of ["크림을 충분히 흡수시킨 후 바르세요.", "턱선에 충분히 발라 보세요.", "선스틱은 충분히 바르기 어렵습니다.", "충분한 양 조절이 쉽습니다.", ""]) assert.equal(enoughIn(text), null, text);
 });
 
 test("제품이 나온 답과 그중 양을 말한 답을 센다", () => {

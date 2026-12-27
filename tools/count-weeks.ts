@@ -19,4 +19,4 @@ for (const week of asked) {
 }
 out.sort((a, b) => a.week.localeCompare(b.week));
 writeFileSync(file, JSON.stringify(out, null, 1) + "\n");
-console.log(out.map((r) => [r.week, Object.values(r.ais).reduce((t, n) => t + n, 0), r.spf, r.doses.length, r.thins.length].join(" ")).join("\n"));
+console.log(out.map((r) => [r.week, Object.values(r.ais).reduce((t, n) => t + n, 0), r.spf, r.doses.length, r.vague.length].join(" ")).join("\n"));

@@ -1,0 +1,63 @@
+/* 휴대폰 첫 화면. 튜브(노랑) → 손바닥(실물 크기) → 엄지가 닿는 버튼 순서로 한 화면에 담는다.
+   크기는 --mm(화면에서 1mm)로 적어 동전과 크림이 기기마다 실물에 맞는다. 넓은 화면은 wide.css */
+.mornings { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--small); font-weight: 700; }
+.mornings i { display: grid; place-items: center; width: clamp(15px, 4.7vw, 19px); aspect-ratio: 1; border: 1.5px dashed var(--ink); border-radius: 50%; }
+.mornings i:first-of-type { margin-left: 4px; }
+.mornings i:has(b) { border-style: solid; }
+.mornings b { aspect-ratio: 1; border-radius: 50%; background: var(--white); }
+
+.squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 84px); background: var(--sky); overflow: hidden; }
+.body { background: var(--yellow); padding: 16px var(--m) 0; position: relative; z-index: 2; }
+.body h1 { font-size: clamp(21px, 6.6vw, 40px); }
+.label { display: grid; }
+.label small { font-size: var(--small); font-weight: 700; min-height: 44px; align-content: center; }
+.label select { min-height: 44px; justify-self: start; field-sizing: content; max-width: 100%; padding: 0 26px 0 0; border: 0; font-size: 16px; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; text-overflow: ellipsis; cursor: pointer; appearance: none; background: var(--arrow) no-repeat right center; }
+.label option { background: var(--white); }
+.num { font-size: clamp(62px, 20vw, 96px); font-weight: 900; letter-spacing: -0.06em; line-height: 1; white-space: nowrap; }
+.num i { font-size: 0.42em; letter-spacing: -0.03em; }
+.num i:has(s) { position: relative; }
+.num s { position: absolute; left: 0; bottom: 0.92em; line-height: 1; text-decoration-thickness: 0.12em; }
+.num.long { font-size: clamp(56px, 17vw, 88px); line-height: calc(clamp(62px, 20vw, 96px) / clamp(56px, 17vw, 88px)); line-height: 1.12; }
+.shoulder { position: relative; z-index: 2; height: var(--neck); margin-top: -1px; transform-origin: 50% 0; transition: transform 0.18s; }
+.shoulder svg { width: 100%; height: calc(var(--neck) - 16px); display: block; }
+.shoulder path { fill: var(--yellow); }
+.shoulder .right { display: none; }
+.shoulder b::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 12px; margin-left: -7px; border-radius: 0 0 50% 50%; background: #fffdf9; transform-origin: 50% 0; animation: bead 2.4s ease-in-out infinite; }
+.squeeze:not(.idle) .shoulder b::after { display: none; }
+@keyframes bead { 0%, 20%, 100% { transform: scale(0.5, 0); } 60%, 75% { transform: scale(1, 1); } }
+.shoulder b { position: absolute; left: 50%; top: calc(var(--neck) - 24px); width: 34px; height: 24px; margin-left: -17px; background: var(--ink); border-radius: 0 0 6px 6px; }
+.hold .shoulder, .auto .shoulder { transform: scaleY(1.06); }
+.palm { position: relative; margin-top: calc(var(--neck) * -1); padding-top: var(--neck); display: grid; place-items: center; --cy: calc(50% + var(--neck) / 2); }
+.palm > * { position: absolute; left: 50%; top: var(--cy); transform: translate(-50%, -50%); }
+.palm img { width: calc(var(--mm) * 101.6); height: auto; max-width: none; transform: translate(-28%, -54.7%); }
+.ring { width: calc(var(--mm) * 26.5); height: calc(var(--mm) * 26.5); border: 2.5px dashed var(--ink); border-radius: 50%; opacity: 0; transition: opacity 0.4s; }
+.ring.on, .ring.got { opacity: 1; }
+.ring.got { border-style: solid; z-index: 1; }
+.squeeze.hold .ring:not(.got) { opacity: 0; }
+.ringname { margin-top: calc(var(--mm) * 13.25 - 24px); font-size: var(--small); font-weight: 700; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+.done .ringname, .auto .ringname, .idle .ringname { opacity: 1; }
+.ringname.usual { margin-top: calc(var(--mm) * -13.25 + 31px); }
+.stream { width: calc(var(--mm) * 3.6); height: calc(var(--cy) - var(--neck) + 4px); top: calc(var(--neck) - 4px) !important; transform: translate(-50%, 0) !important; background: #fffdf9; border-radius: 0 0 99px 99px; opacity: 0; z-index: 1; }
+.hold .stream, .auto .stream { opacity: 1; }
+.cream { display: block; }
+.hands { position: relative; z-index: 2; background: var(--white); padding: 10px var(--m) 4px; display: grid; gap: 6px; }
+.said { min-height: 3em; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.said button { position: relative; font-weight: 800; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 2px; min-height: 0; }
+.said button::after { content: ""; position: absolute; inset: -11px -8px; } /* 문장 속 단추도 엄지로 눌린다 */
+.press { width: 100%; min-height: 64px; border-radius: 32px; font-size: 20px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.hold .press { background: #000; transform: scale(0.98); }
+.next { display: flex; justify-content: space-between; min-height: 44px; }
+
+/* 주소창이 있는 아이폰 SE처럼 낮은 화면에서도 버튼까지 한눈에 */
+@media (max-height: 600px) and (max-width: 899px) {
+  :root { --neck: 48px; }
+  header { height: 44px; }
+  .body { padding-top: 8px; }
+  .num { font-size: 62px; }
+  .num.long { font-size: 56px; line-height: 62px; }
+}
+@media (max-height: 700px) {
+  dialog > div { gap: 10px; padding: 16px 24px; }
+  dialog h2 { font-size: 21px; }
+  .fit { height: 190px; }
+}

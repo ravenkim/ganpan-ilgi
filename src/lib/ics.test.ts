@@ -4,7 +4,7 @@ import { entriesOf, icsText } from "./ics.ts";
 
 const q = (s: string) => new URLSearchParams(s);
 
-test("이레 아침 알림과 통이 비는 날을 RFC 5545대로 적는다", () => {
+test("7일 아침 알림과 통이 비는 날을 RFC 5545대로 적는다", () => {
   const name = "가나다 라마, 바사; 아자차카 타파하 선크림 SPF 50+ PA++++";
   const text = icsText(entriesOf(q(`end=2027-03-02&from=2026-12-26&time=07:30&name=${encodeURIComponent(name)}`), "https://a.kr")!, Date.UTC(2026, 11, 25), "x");
   assert.ok(text.endsWith("END:VCALENDAR\r\n") && !/[^\r]\n|\r[^\n]/.test(text)); // 줄 끝은 모두 CRLF
