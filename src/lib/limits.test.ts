@@ -86,3 +86,9 @@ test("API 호출: 저장해 둔 응답을 쓰고, 측정 주가 바뀌면 다시
   assert.deepEqual(calls.slice(6), ["/runs", "/questions/b/results"]);
   mock.reset();
 });
+
+test("한 주를 나눠 재서 두 줄로 와도 한 주로 센다", async () => {
+  const { weeksOf } = await import("./genrank.ts");
+  const run = (week_start: string, status: "completed" | "running" = "completed") => ({ week_start, status });
+  assert.deepEqual(weeksOf([run("2026-12-27"), run("2026-12-27"), run("2026-12-20"), run("2027-01-03", "running")]), ["2026-12-27", "2026-12-20"]);
+});

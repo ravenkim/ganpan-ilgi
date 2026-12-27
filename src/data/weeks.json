@@ -497,5 +497,49 @@
     "quote": "제품을 얇게 여러 번 나누어 바르고 두드려 흡수시키면 백탁 걱정 없이 자연스러운 피부 표현을 할 수 있습니다."
    }
   ]
+ },
+ {
+  "week": "2026-12-27",
+  "spf": 30,
+  "ais": {
+   "Claude": 8,
+   "Gemini": 8,
+   "ChatGPT": 8,
+   "Google AI 개요": 8,
+   "네이버 AI탭": 8,
+   "네이버 AI 브리핑": 8
+  },
+  "doses": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-offer-value-money-ko",
+    "size": "50원 동전",
+    "quote": "선크림은 정량(얼굴 기준 50원 크기 정도)을 꼼꼼히 발라야 효과가 좋기 때문에, 너무 비싼 제품보다는 1만 원대 중후반~2만 원대 초반 가격대에서 할인 행사나 1+1 기획 구성으로 나오는 위 브랜드 제품들을 구매하시는 것이 가장 현명한 가성비 소비입니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "size": "동전",
+    "quote": "동전 크기만큼의 양을 2~3번에 나누어 얇게 레이어드하듯 톡톡 두드리며 흡수시켜 주면 백탁을 훨씬 줄이고 자외선 차단 효과도 높일 수 있습니다."
+   },
+   {
+    "ai": "Google AI 개요",
+    "slug": "beauty-suncare-best-waterproof",
+    "size": "500원 동전",
+    "quote": "충분한 양: 손가락 두 마디 길이·500원 동전 크기 수준을 기준으로 얇게 여러 번 레이어링하면 들뜸을 줄일 수 있어요."
+   }
+  ],
+  "thins": [
+   {
+    "ai": "Gemini",
+    "slug": "beauty-suncare-best-oily-skin",
+    "quote": "다만 무기자차 특유의 톤 밝아짐(백탁)이 약간 있으므로 소량씩 얇게 펴 바르는 것이 좋습니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "beauty-suncare-best-physical-chemical",
+    "quote": "선크림을 바를 때는 한 번에 두껍게 바르기보다 얇게 나누어 여러 번 덧바르는 것이 밀림을 방지하는 데 도움이 됩니다."
+   }
+  ]
  }
 ]

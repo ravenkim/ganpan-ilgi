@@ -100,10 +100,13 @@ async function get<T>(path: string, params: Record<string, string | undefined>, 
   }
 }
 
-/** 숫자가 확정된(completed) 측정 주. 최근 것이 앞에 온다. */
+/** 끝난 주를 겹치지 않게, 최근 것부터. */
+export const weeksOf = (runs: RunsResponse["runs"]) => [...new Set(runs.filter((r) => r.status === "completed").map((r) => r.week_start))].sort().reverse();
+
+/** 숫자가 확정된(completed) 측정 주. 최근 것이 앞에 온다. 한 주를 나눠 재면 같은 주가 여러 줄로 오므로 한 번만 남긴다. */
 export async function finishedWeeks(): Promise<string[]> {
   const { runs } = await get<RunsResponse>("/runs", { scope: "national", weeks: "4" }, "", (e) => Date.now() - e.savedAt < RUNS_TTL);
-  const weeks = runs.filter((r) => r.status === "completed").map((r) => r.week_start).sort().reverse();
+  const weeks = weeksOf(runs);
   if (!weeks.length) throw new GenRankError("unavailable");
   return weeks;
 }
