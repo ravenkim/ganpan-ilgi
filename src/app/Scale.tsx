@@ -15,14 +15,14 @@ export function useScale() {
   return [saved && saved > 2 && saved < 12 ? saved : first, save, !!saved] as const;
 }
 
-export function Calibrate({ children }: { children?: ReactNode }) {
-  const [scale, save, fitted] = useScale();
+export function Calibrate({ children }: { children: ReactNode }) {
+  const [scale, save] = useScale();
   const id = useId();
   const box = useRef<HTMLDialogElement>(null);
   return (
     <>
       <button type="button" className="text" onClick={() => box.current?.showModal()}>
-        {children ?? (fitted ? "크기 다시 맞추기" : "실물 크기 맞추기")}
+        {children}
       </button>
       <dialog ref={box} aria-labelledby={id} onClick={(e) => e.target === box.current && box.current.close()}>
         <div>

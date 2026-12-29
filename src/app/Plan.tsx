@@ -48,7 +48,7 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
           ))}
         </div>
       )}
-      {!fitted && <div>크림은 이 화면의 크기를 어림해 그렸습니다. <Calibrate>동전이나 카드로 맞추기</Calibrate></div>} {/* p 안에는 dialog를 둘 수 없다 */}
+      <div>{fitted ? "맞춰 둔 실물 크기로 그렸습니다." : "크림은 이 화면의 크기를 어림해 그렸습니다."} <Calibrate>{fitted ? "다시 맞추기" : "동전이나 카드로 맞추기"}</Calibrate></div> {/* p 안에는 dialog를 둘 수 없다 */}
 
       <form onSubmit={(e) => (e.preventDefault(), keep(true))}>
         {items.length > 0 ? (

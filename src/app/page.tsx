@@ -28,7 +28,7 @@ export default async function Home() {
   return (
     <>
       <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? (
-        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 {low ? `${now.doses.length}편만 얼마나 바를지 말했고,` : `얼마나 바를지 말한 답은 ${now.doses.length}편${last ? ` (지난주 ${last.doses.length}편)` : ""}`}</>
+        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 {low ? `${now.doses.filter((d) => d.size === low.size).length}편` : `얼마나 바를지 말한 답은 ${now.doses.length}편${last ? ` (지난주 ${last.doses.length}편)` : ""}`}</>
       ) : (
         <><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com의 AI 답 {all.answers}편</a> 중 얼마나 바를지 말한 답은 {all.doses.length}편입니다.</>
       )} items={list} week={now && `${dayOf(now.week)} 주`} coin={low && { name: low.size.replace(" 동전", ""), mm: COINS[low.size] }} />
