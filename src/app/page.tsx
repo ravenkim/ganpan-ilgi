@@ -28,7 +28,7 @@ export default async function Home() {
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={(
+      <Squeeze title="얼굴에 바를 만큼 선크림 짜 보세요" intro={(
         <>
           SPF를 적은 AI 답 {all.spf}편, 덜 짜면 몇인지는 <b>{all.less.length}편</b>
           <small><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com</a>, {dayOf(all.to)} 주까지 {all.weeks}주</small>
@@ -38,10 +38,10 @@ export default async function Home() {
       <section className="night" id="ai">
         <div className="count">
           <h2>SPF를 적은 AI 답 {all.spf}편, 덜 바르면 몇이 되는지는 {all.less.length}편</h2>
-          <Dots total={all.spf} lit={all.label.length} label={`SPF를 적은 AI 답 ${all.spf}편 가운데 그 숫자가 바르는 양에 달렸다고 말한 답 ${all.label.length}편`} />
+          <Dots total={all.spf} lit={all.label.length} less={all.less.length} />
           <div className="quotes">
             <p className="lead">
-              {weekLabel(all.from)}부터 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편을 셌습니다. SPF를 적은 {all.spf}편 가운데 그 숫자가 바르는 양에 달렸다고 말한 답은 노란 점 {all.label.length}편이고, 덜 바르면 SPF가 몇이 되는지 말한 답은 {all.less.length}편입니다. <a href={KOREA.url} target="_blank" rel="noreferrer">한국 환자 조사</a>에서 절반(55.3%)이 고른 1cm를 넣어 계산하면 {spfLeft(50, partOf(10))}입니다. 출처:{" "}
+              {weekLabel(all.from)}부터 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편을 셌습니다. 점 하나가 SPF를 적은 답 한 편이고, 버튼을 누르면 그 말을 한 답만 남습니다. 빠진 숫자는 여기서 계산합니다. <a href={KOREA.url} target="_blank" rel="noreferrer">한국 환자 조사</a>에서 절반(55.3%)이 고른 1cm라면 SPF 50은 {spfLeft(50, partOf(10))}입니다. 출처:{" "}
               <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
                 GenRank.com 선케어
               </a>
@@ -122,7 +122,7 @@ export default async function Home() {
         ) : data ? (
           <>
             <p className="lead">
-              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {named.length}개 가운데 가나다순으로 앞의 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수입니다. 출처:{" "}
+              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {named.length}개 가운데 가나다순으로 앞의 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수입니다. 다음 측정은 {dayOf(nextWeek(data.week))} 일요일입니다. 출처:{" "}
               <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
                 GenRank.com 선케어
               </a>
@@ -216,6 +216,8 @@ export default async function Home() {
   );
 }
 
+/** 측정은 일요일마다 한 번이다 */
+const nextWeek = (week: string) => new Date(Date.parse(week) + 7 * 86_400_000).toISOString().slice(0, 10);
 /** '2026-12-20' → '12월 20일' */
 const dayOf = (week: string) => weekLabel(week).slice(6, -2);
 

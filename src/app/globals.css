@@ -115,9 +115,23 @@ button:disabled { opacity: 0.45; cursor: default; }
 .week small { font-size: 13px; font-weight: 500; display: block; }
 
 .count, .quotes { display: grid; gap: 24px; }
-.dots { width: 100%; height: auto; }
+/* 점은 답 한 편. 고른 말을 하지 않은 답은 아래로 떨어진다 */
+.sift { position: relative; display: grid; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.dots { width: 100%; height: auto; overflow: hidden; }
+.dots path { transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.5) var(--wait, 0s); }
 .dots .off { fill: #5b574c; }
 .dots .lit { fill: var(--yellow); }
+.sift:has(input[value="1"]:checked) .off, .sift:has(input[value="2"]:checked) :is(.off, .lit) { transform: translateY(105%); }
+.sift:has(input[value="1"]:checked) .lit { transform: translateY(36%) scale(var(--big)); }
+.sift label { position: relative; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: #35312a; font-weight: 700; cursor: pointer; }
+.sift label + label { margin-top: 8px; }
+.sift input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sift label:has(:checked) { background: var(--yellow); color: var(--ink); }
+.sift label:has(:focus-visible) { outline: 3px solid var(--white); outline-offset: 3px; }
+.field { position: relative; }
+.zero { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; visibility: hidden; opacity: 0; font-weight: 700; }
+.zero b { font-size: clamp(64px, 20vw, 120px); font-weight: 900; line-height: 1; letter-spacing: -0.05em; color: var(--yellow); }
+.sift:has(input[value="2"]:checked) .zero { visibility: visible; opacity: 1; transition: opacity 0.4s 0.8s; }
 .ais { max-width: 640px; margin-top: 24px; }
 .ais td, .ais th:not(:first-child) { text-align: right; padding-right: 0; white-space: nowrap; }
 .ais td:last-child { color: var(--yellow); font-weight: 800; }

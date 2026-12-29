@@ -36,6 +36,10 @@
 .squeeze.hold .ring:not(.got) { opacity: 0; }
 .ringname { margin-top: calc(var(--mm) * 13.25 - 24px); font-size: var(--small); font-weight: 700; opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
 .done .ringname, .auto .ringname, .idle .ringname { opacity: 1; }
+.show .stream { opacity: 1; }
+.show .ringname { opacity: 1; }
+.show:has(.full) .stream { opacity: 0; }
+.full { z-index: 2; font-size: max(17px, calc(var(--mm) * 3.6)); font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
 .ringname.usual { margin-top: calc(var(--mm) * -13.25 + 31px); }
 .stream { width: calc(var(--mm) * 3.6); height: calc(var(--cy) - var(--neck) + 4px); top: calc(var(--neck) - 4px) !important; transform: translate(-50%, 0) !important; background: #fffdf9; border-radius: 0 0 99px 99px; opacity: 0; z-index: 1; }
 .hold .stream, .auto .stream { opacity: 1; }

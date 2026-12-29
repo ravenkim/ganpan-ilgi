@@ -33,7 +33,7 @@ export default async function ProductPage({ params }: Props) {
   if (why)
     return (
       <>
-        <Squeeze title="평소 얼굴에 바르는 만큼 짜 보세요" />
+        <Squeeze title="얼굴에 바를 만큼 선크림 짜 보세요" />
         <section className="white" role="alert">
           <h2>이 제품을 불러오지 못했습니다</h2>
           <p className="lead">{why} 위의 짜 보기는 SPF 50, 50ml로 그대로 쓸 수 있습니다.</p>

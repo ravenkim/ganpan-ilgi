@@ -13,6 +13,7 @@ const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
 const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
 const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
+const SHOW = [900, 1700, 1500, 350]; // 처음 온 사람에게 한 번 보여 주기(ms): 1cm로 기다림, 동전까지 짜기, 멈춤, 1cm로 돌아가기
 const USUAL = 10; // 짜기 전에 보여 주는 크기(mm). 한국 환자 조사에서 가장 많이 고른 1cm
 
 type Props = { title: ReactNode; intro?: ReactNode; item?: Item; received?: number; items?: Item[]; week?: string; coin?: { name: string; mm: number } };
@@ -30,6 +31,8 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const [told, setTold] = useState(false); // AI가 말한 크기로 짜 본 것
   const before = (log ?? []).filter((d) => d.date !== today()); // 하루에 하나만 남긴다
   const running = mode === "hold" || mode === "auto";
+  const [demo, setDemo] = useState(0); // 보여 주는 동안의 크기(mm). 내 양으로 남기지 않는다
+  const seen = useRef(false);
 
   // 기억해 둔 통이 있으면 그 통으로 짠다
   useEffect(() => {
@@ -51,6 +54,21 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [mode]);
+
+  // 처음 온 사람에게는 1cm가 동전만큼 커지며 SPF가 통에 적힌 숫자가 되는 것을 한 번 보여 준다. 손대면 바로 멈춘다
+  useEffect(() => {
+    if (mode !== "idle" || seen.current || log || tube || received || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const [wait, grow, stay, back] = SHOW, begin = performance.now();
+    let frame = requestAnimationFrame(function tick(time) {
+      const t = time - begin - wait;
+      if (t > 0) seen.current = true;
+      if (t > grow + stay + back) return setDemo(0);
+      const q = t < grow + stay ? Math.min(1, t / grow) : 1 - (t - grow - stay) / back;
+      if (t > 0) setDemo(USUAL + (COIN_MM - USUAL) * q);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => (cancelAnimationFrame(frame), setDemo(0));
+  }, [mode, log, tube, received]);
 
   // 창을 벗어나면 손을 뗀 것으로 본다
   useEffect(() => {
@@ -74,6 +92,8 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   }
   function finish() {
     if (!running) return;
+    // 적는 mm와 계산하는 크기를 같게 해, 화면과 보낸 글의 SPF가 어긋나지 않게 한다
+    if (mode === "hold") now.current = partOf(Math.round(mmOf(now.current)));
     if (mode === "auto") navigator.vibrate?.(30);
     // 저절로 짠 것은 내 양이 아니므로 직접 짠 것만 남긴다
     else if (mmOf(now.current) >= LEAST) saveLog([...before, { mm: Math.round(mmOf(now.current)), date: today() }].slice(-7));
@@ -97,7 +117,9 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   }
   async function send() {
     const url = `${location.origin}/s/${mm}`;
-    const text = `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${spfLeft(spf, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
+    const text = received
+      ? `나는 ${mm}mm, SPF ${spfLeft(spf, partOf(mm))}. 보내 준 것은 ${received}mm, SPF ${spfLeft(spf, partOf(received))}. 통에는 둘 다 ${label}이래요.`
+      : `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${spfLeft(spf, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
@@ -112,7 +134,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const mm = Math.max(1, Math.round(mmOf(part)));
   const label = spfLabel(spf);
   // 짜기 전에는 받은 크기, 지난번에 짠 크기, 흔히 짜는 크기 가운데 있는 것을 놓아 둔다
-  const shown = part ? mmOf(part) : received ?? log?.at(-1)?.mm ?? USUAL;
+  const shown = part ? mmOf(part) : demo ? demo : received ?? log?.at(-1)?.mm ?? USUAL;
   const range = spfLeft(spf, partOf(shown));
   const enough = part >= 0.95;
   const small = mm < LEAST;
@@ -121,13 +143,15 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     ? `AI가 말한 ${coin!.name}은 지름 ${coin!.mm}mm입니다. 500원 동전 넓이의 ${Math.round(partOf(coin!.mm) * 100)}%라 통에 적힌 SPF보다 낮습니다.`
     : small
     ? `아직 ${mm}mm입니다. 평소만큼 나올 때까지 누르고 계세요.`
+    : received
+      ? `받은 ${received}mm는 SPF ${spfLeft(spf, partOf(received))}, 나는 ${mm}mm로 ${range}입니다. ${enough ? `통에 적힌 ${label}만큼 짰습니다.` : partOf(received) >= 0.95 ? "나만 덜 짰습니다." : `통에는 둘 다 ${label}입니다.`}`
     : enough
       ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다.`
       : `지름 ${mm}mm(${last && grew ? `${dayText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). 지금처럼 ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
 
   return (
     <>
-    <section className={`squeeze ${mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
+    <section className={`squeeze ${mode === "idle" && demo ? "show" : mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
       <div className="body">
         <h1>{title}</h1>
         <p className="label">
@@ -148,8 +172,9 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
         {received && <i className="ring got" style={{ width: `calc(var(--mm) * ${received})`, height: `calc(var(--mm) * ${received})` }} />}
         <i className="ring on" />
         <Cream mm={shown} scale={scale} />
-        {part < 0.45 && <span className="ringname">500원 동전</span>}
-        {!part && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반은 1cm"}</span>}
+        {partOf(shown) < 0.45 && <span className="ringname">500원 동전</span>}
+        {!part && demo >= COIN_MM * 0.97 && <span className="full">500원어치</span>}
+        {!part && !demo && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반은 1cm"}</span>}
       </div>
       <div className="hands">
         <p className="said" role="status">
@@ -196,7 +221,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
               </button>
               {!small && !told && (
                 <button type="button" className="text" onClick={send}>
-                  내 양 보내기
+                  {received ? "답장 보내기" : "내 양 보내기"}
                 </button>
               )}
             </>
