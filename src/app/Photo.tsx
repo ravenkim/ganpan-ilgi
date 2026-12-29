@@ -37,7 +37,7 @@ export function Photo({ spf, onDone }: { spf: number; onDone: (mm: number) => vo
   return (
     <>
       <button type="button" className="text" onClick={() => box.current?.showModal()}>
-        진짜 크림 사진으로 재기
+        사진으로 재기
       </button>
       <dialog ref={box} aria-labelledby={id} onClick={(e) => e.target === box.current && box.current.close()}>
         <div>

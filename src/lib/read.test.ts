@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { doseIn, plain, productsIn, saidIn, toldOf, saysSpf, enoughIn } from "./read.ts";
+import { doseIn, plain, productsIn, saidIn, toldOf, saysSpf, enoughIn, labelIn, lessIn } from "./read.ts";
 
 test("얼굴에 바를 양을 크기로 말한 답만 센다", () => {
   assert.deepEqual(doseIn("**충분한 양:** 손가락 두 마디(또는 500원 동전 크기)를 바르세요."), { size: "500원 동전", quote: "충분한 양: 손가락 두 마디(또는 500원 동전 크기)를 바르세요." });
@@ -17,6 +17,7 @@ test("가격과 크기 없는 말은 세지 않는다", () => {
 test("링크 주소 속 숫자에 속지 않는다", () => {
   assert.equal(plain("[선크림](https://a.kr/50ml_(1)) 추천"), "[선크림] 추천");
   assert.ok(saysSpf("spf50+ 제품"));
+  assert.ok(!saysSpf("[추천](https://a.kr/?q=uFRSPFk) 선크림"));
 });
 
 test("제품의 SPF와 용량은 그 이름이 적힌 줄에서만 읽는다", () => {
@@ -33,6 +34,14 @@ test("충분히 바르라는 말만 세고 흡수, 제형, 테스트는 세지 �
   assert.equal(enoughIn("- **바르는 법**: 외출 15분 전 충분히 바르고 덧바르세요."), "바르는 법: 외출 15분 전 충분히 바르고 덧바르세요.");
   assert.ok(enoughIn("충분한 양을 고르게 발라 주세요."));
   for (const text of ["크림을 충분히 흡수시킨 후 바르세요.", "턱선에 충분히 발라 보세요.", "선스틱은 충분히 바르기 어렵습니다.", "충분한 양 조절이 쉽습니다.", ""]) assert.equal(enoughIn(text), null, text);
+});
+
+test("적힌 SPF가 양에 달렸다는 말과, 덜 바르면 몇인지를 따로 센다", () => {
+  assert.ok(labelIn("- 양: 500원 동전 크기 정도를 충분히 발라야 표시된 효과가 나옵니다."));
+  assert.ok(labelIn("SPF·PA가 높아도 적게 바르면 기대한 차단 효과를 얻기 어려워요."));
+  for (const text of ["SPF50+ 제품을 매일 충분히 바르세요.", "얼굴과 몸에 넉넉히 바르기 좋은 용량", "차단 지수가 상대적으로 낮아요."]) assert.equal(labelIn(text), null, text);
+  assert.ok(lessIn("SPF 50을 절반만 바르면 SPF 7 수준으로 떨어집니다."));
+  for (const text of ["SPF·PA가 높아도 적게 바르면 기대한 차단 효과를 얻기 어려워요.", "일상에서는 SPF 30 수준이면 됩니다.", "얇게 발리는 SPF50+ 제품입니다."]) assert.equal(lessIn(text), null, text);
 });
 
 test("제품이 나온 답과 그중 양을 말한 답을 센다", () => {

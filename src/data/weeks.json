@@ -71,7 +71,15 @@
     "slug": "sunscreens-sensitive-skin-ko",
     "quote": "선크림을 바를 때는 눈가에 강하게 문지르기보다 가볍게 톡톡 두드리듯 바르고, 외출 최소 20 ~ 30분 전에 충분히 펴 바르는 것이 자극을 줄이는 데 도움이 됩니다."
    }
-  ]
+  ],
+  "label": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "quote": "충분한 양 도포: 손가락 두 마디 정도의 양(또는 500원 동전 크기)을 듬뿍 발라야 표시된 차단 효과를 볼 수 있습니다."
+   }
+  ],
+  "less": []
  },
  {
   "week": "2026-11-01",
@@ -134,7 +142,30 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "물에 강한 제품도 완전히 지워지지 않는 건 아니니, 충분히 바르고 물놀이 중에는 1~2시간마다, 물에 오래 들어갔다 나온 뒤에는 다시 덧발라 주세요."
    }
-  ]
+  ],
+  "label": [
+   {
+    "ai": "Claude",
+    "slug": "sunscreens-ko",
+    "quote": "양: 얼굴에는 보통 500원 동전 크기 정도를 충분히 발라야 표시된 효과가 나옵니다."
+   },
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "quote": "손가락 두 마디 정도(약 500원 동전 크기)의 양을 얼굴 전체에 꼼꼼히 발라야 표기된 차단 성능이 발휘됩니다."
+   },
+   {
+    "ai": "ChatGPT",
+    "slug": "sunscreens-ko",
+    "quote": "SPF·PA가 높아도 적게 바르면 기대한 차단 효과를 얻기 어려워요."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "sunscreens-offer-value-money-ko",
+    "quote": "정량 바르기: 외출 15~30분 전에 얼굴 기준 50원 크기 정도의 양을 꼼꼼히 펴 발라야 고유의 자외선 차단 지수(SPF/PA) 효과를 볼 수 있습니다."
+   }
+  ],
+  "less": []
  },
  {
   "week": "2026-11-08",
@@ -184,11 +215,29 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "물에 들어가기 15~30분 전에 충분히 바르고, 수영이나 땀을 흘린 뒤에는 설명서에 따라 덧발라 주세요."
    }
-  ]
+  ],
+  "label": [
+   {
+    "ai": "Gemini",
+    "slug": "sunscreens-ko",
+    "quote": "충분한 양 사용: 손가락 2마디 정도(약 500원 동전 크기)의 양을 얼굴 전체에 꼼꼼히 발라야 표기된 차단 효과가 나타납니다."
+   },
+   {
+    "ai": "Google AI 모드",
+    "slug": "sunscreens-ko",
+    "quote": "[Are you applying SPF 50 sunscreen correctly?] — SPF 50 선크림을 바를 때는 SPF 지수만큼의 양을 발라야 하며, SPF 50은 자외선의 1/50만큼 차단된다는 의미이다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "quote": "SPF와 PA 지수가 높다고 해서 효과가 비례해서 커지는 것은 아니며, 표시된 효과를 얻으려면 충분한 양을 고르게 발라야 합니다."
+   }
+  ],
+  "less": []
  },
  {
   "week": "2026-11-15",
-  "spf": 44,
+  "spf": 43,
   "ais": {
    "Claude": 8,
    "Gemini": 8,
@@ -229,7 +278,9 @@
     "slug": "beauty-suncare-best-oily-skin",
     "quote": "반면 낮 활동 시간이 짧거나 부담 없는 사용감을 중시한다면 SPF30 또는 SPF35 제품도 선택지가 될 수 있지만, 야외 활동 시간에는 충분한 양을 바르는 것이 중요합니다."
    }
-  ]
+  ],
+  "label": [],
+  "less": []
  },
  {
   "week": "2026-11-22",
@@ -274,7 +325,20 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "어떤 제품이든 물에 들어가기 약 15분 전에 충분히 바르고, 물놀이 중에는 1~2시간마다, 특히 수건으로 닦은 뒤에는 덧발라 주세요."
    }
-  ]
+  ],
+  "label": [
+   {
+    "ai": "ChatGPT",
+    "slug": "sunscreens-ko",
+    "quote": "제품 하나의 시험 결과만으로 전체 성능을 단정할 수는 없지만, 표기된 SPF만큼이나 충분한 양을 바르고 다시 바르는 습관이 중요합니다."
+   },
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "quote": "선크림의 차단 효과를 제대로 얻기 위해서는 표시된 지수만큼 충분한 양을 바르고, 야외 활동 시에는 2 ~ 3시간 간격으로 덧바르는 것이 권장됩니다."
+   }
+  ],
+  "less": []
  },
  {
   "week": "2026-11-29",
@@ -308,7 +372,9 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "물에 들어가기 전 충분히 바르고, 수영·땀·타월로 닦은 뒤에는 다시 발라 주세요."
    }
-  ]
+  ],
+  "label": [],
+  "less": []
  },
  {
   "week": "2026-12-06",
@@ -350,7 +416,9 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "선크림은 물에 들어가기 전 충분히 바르고, 물놀이 중에는 약 2시간마다, 수영·땀 흘림·수건으로 닦은 뒤에는 다시 덧바르는 것이 중요해요."
    }
-  ]
+  ],
+  "label": [],
+  "less": []
  },
  {
   "week": "2026-12-13",
@@ -399,7 +467,15 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "물에 들어가기 15분쯤 전에 충분히 바르고, 물놀이 중에는 2시간마다, 수건으로 닦은 뒤에는 덧발라 주세요."
    }
-  ]
+  ],
+  "label": [
+   {
+    "ai": "네이버 AI 브리핑",
+    "slug": "sunscreens-ko",
+    "quote": "선크림의 차단 효과를 충분히 얻으려면 표시된 SPF 기준(피부 1cm²당 2mg 도포)에 맞춰 충분한 양을 고르게 바르고 2시간마다 덧발라야 합니다."
+   }
+  ],
+  "less": []
  },
  {
   "week": "2026-12-20",
@@ -426,7 +502,9 @@
     "slug": "beauty-suncare-best-waterproof",
     "quote": "어떤 제품이든 물놀이 15분 전 충분히 바르고, 땀을 많이 흘리거나 오래 놀면 1~2시간마다, 수건으로 닦은 뒤에는 다시 발라야 합니다."
    }
-  ]
+  ],
+  "label": [],
+  "less": []
  },
  {
   "week": "2026-12-27",
@@ -480,6 +558,8 @@
     "slug": "beauty-suncare-best-tone-up",
     "quote": "선크림은 제품의 톤업 효과와 별개로 충분한 양을 고르게 발라 주세요."
    }
-  ]
+  ],
+  "label": [],
+  "less": []
  }
 ]

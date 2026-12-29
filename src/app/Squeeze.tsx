@@ -153,7 +153,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !told && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={coin ? <><button type="button" onClick={() => auto(coin.mm, true)}>{coin.name} 크기</button>가 정량이라는 AI 답도 있습니다.<small>{intro}</small></> : intro} pick={pick} week={week} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !told && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
         </p>
         <button
           type="button"
@@ -201,7 +201,14 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
               )}
             </>
           ) : (
-            <Photo spf={spf} onDone={measured} />
+            <>
+              <Photo spf={spf} onDone={measured} />
+              {coin && !running && (
+                <button type="button" className="text" onClick={() => auto(coin.mm, true)}>
+                  AI가 말한 {coin.name}만큼
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

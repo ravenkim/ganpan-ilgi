@@ -118,11 +118,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .dots { width: 100%; height: auto; }
 .dots .off { fill: #5b574c; }
 .dots .lit { fill: var(--yellow); }
-.dots .vague { fill: var(--white); }
 .ais { max-width: 640px; margin-top: 24px; }
 .ais td, .ais th:not(:first-child) { text-align: right; padding-right: 0; white-space: nowrap; }
 .ais td:last-child { color: var(--yellow); font-weight: 800; }
 .quotes { margin-top: 32px; }
+.count .quotes { margin-top: 0; gap: 12px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .sizes b { color: var(--yellow); }
 .said-coins td { text-align: right; padding-right: 0; font-size: 28px; font-weight: 900; line-height: 1.2; color: var(--yellow); white-space: nowrap; }

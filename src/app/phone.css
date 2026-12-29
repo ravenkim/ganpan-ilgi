@@ -41,7 +41,7 @@
 .hold .stream, .auto .stream { opacity: 1; }
 .cream { display: block; }
 .hands { position: relative; z-index: 2; background: var(--white); padding: 10px var(--m) 4px; display: grid; gap: 6px; }
-.said { min-height: 3em; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.said { text-wrap: pretty; min-height: 3em; font-size: 16px; line-height: 1.5; font-weight: 600; }
 .said small { display: block; font-size: var(--small); font-weight: 500; }
 .said button { position: relative; font-weight: 800; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 2px; min-height: 0; }
 .said button::after { content: ""; position: absolute; inset: -11px -8px; } /* 문장 속 단추도 엄지로 눌린다 */

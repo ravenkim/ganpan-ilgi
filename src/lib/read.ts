@@ -60,12 +60,26 @@ const NOT_ENOUGH = /스틱|흡수|백탁|턱선|조절|왕복|편하게|바르�
 
 /** 충분히 바르라고 이른 첫 문장. 없으면 null. */
 export function enoughIn(text: string): string | null {
-  const line = plain(text).split(/\n|(?<=[.!?。])\s+/).find((l) => ENOUGH.test(l) && !NOT_ENOUGH.test(l));
+  const line = lines(text).find((l) => ENOUGH.test(l) && !NOT_ENOUGH.test(l));
   return line ? clean(line) : null;
 }
 
-export const saysSpf = (text: string) => /SPF/i.test(text);
+/** 답에 SPF를 적었는지. 링크 주소에 우연히 든 SPF는 세지 않는다. */
+export const saysSpf = (text: string) => /SPF/i.test(plain(text));
 
+/** 통에 적힌 SPF가 바르는 양에 달렸다고 조금이라도 이른 문장. 없으면 null. */
+export function labelIn(text: string): string | null {
+  const line = lines(text).find((l) => /(?:표시|표기)된|지수|(?:SPF|PA)[가는이] ?높/.test(l) && /양|적게|동전/.test(l) && /발라|바르/.test(l));
+  return line ? clean(line) : null;
+}
+
+/** 덜 바르면 SPF가 몇으로 떨어지는지 숫자로 이른 문장. 없으면 null. */
+export function lessIn(text: string): string | null {
+  const line = lines(text).find((l) => /(?:적게|덜|절반|반만|얇게).{0,60}SPF ?\d+.{0,20}(?:떨어|낮아|줄|밖에|불과|수준|됩니다|돼요)/.test(l));
+  return line ? clean(line) : null;
+}
+
+const lines = (text: string) => plain(text).split(/\n|(?<=[.!?。])\s+/);
 const clean = (line: string) => line.replace(/^[\s\-•·|]+/, "").replace(/\s\d+(?: ?\.)?$/, "").replace(/\s+/g, " ").trim();
 const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}+]/gu, "");
 
@@ -115,7 +129,7 @@ export function productsIn(answers: { slug: string; responses: AiAnswer[] }[]): 
 /** 답 원문마다 SPF, 바를 양, 충분히 바르라는 말이 있는지 */
 export const saidIn = (answers: { slug: string; responses: AiAnswer[] }[]) =>
   answers.flatMap(({ slug, responses }) =>
-    responses.flatMap(({ model_id, response_text: text, entities }) => (text ? [{ slug, ai: aiName(model_id), spf: saysSpf(text), dose: doseIn(text), enough: enoughIn(text), names: entities }] : [])),
+    responses.flatMap(({ model_id, response_text: text, entities }) => (text ? [{ slug, ai: aiName(model_id), spf: saysSpf(text), dose: doseIn(text), enough: enoughIn(text), label: labelIn(text), less: lessIn(text), names: entities }] : [])),
   );
 
 /** 그 제품이 나온 답이 몇 편이고, 그 가운데 얼굴에 바를 양을 말한 답이 몇 편인지 */

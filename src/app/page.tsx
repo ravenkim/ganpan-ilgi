@@ -10,6 +10,7 @@ import { Products } from "./Products";
 import { Squeeze } from "./Squeeze";
 
 export const metadata = { alternates: { canonical: "/" } };
+const KOREA = SOURCES.find((s) => s.id === "korea")!;
 export const revalidate = 3600; // 새 측정 주가 확정되면 한 시간 안에 바뀐다
 
 export default async function Home() {
@@ -20,32 +21,39 @@ export default async function Home() {
   const many = named.slice(0, 6); // 휴대폰에서 길어지지 않게 가나다순 여섯 개만 펴 둔다
   const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
   const list = data?.products.filter((p) => p.form === "cream").map(({ slug, name, ml, spf, told, dosed, before }) => ({ slug, name, ml: ml ?? 50, guess: !ml, spf, told, dosed, before })) ?? [];
-  const [now, last] = data?.rows ?? [];
+  const now = data?.rows[0];
   // 이번 주 답이 500원보다 작은 동전을 정량이라고 했으면 첫 화면에서 그만큼 짜 볼 수 있게 한다
   const low = now?.doses.find((d) => COINS[d.size] < COIN_MM);
   const loud = all.ais[0]; // 충분히 바르라고만 가장 많이 말한 AI
 
   return (
     <>
-      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={now ? (
-        <>{dayOf(now.week)} <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com 답 {data!.said.length}편</a> 중 {low ? `${now.doses.filter((d) => d.size === low.size).length}편` : `얼마나 바를지 말한 답은 ${now.doses.length}편${last ? ` (지난주 ${last.doses.length}편)` : ""}`}</>
-      ) : (
-        <><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com의 AI 답 {all.answers}편</a> 중 얼마나 바를지 말한 답은 {all.doses.length}편입니다.</>
+      <Squeeze title={<>평소 얼굴에 바르는 만큼 짜 보세요</>} intro={(
+        <>
+          SPF를 적은 AI 답 {all.spf}편, 덜 짜면 몇인지는 <b>{all.less.length}편</b>
+          <small><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com</a>, {dayOf(all.to)} 주까지 {all.weeks}주</small>
+        </>
       )} items={list} week={now && `${dayOf(now.week)} 주`} coin={low && { name: low.size.replace(" 동전", ""), mm: COINS[low.size] }} />
 
       <section className="night" id="ai">
         <div className="count">
-          <h2>{loud.ai}: ‘충분히 바르세요’ {loud.vague}편, 얼마인지는 {loud.doses}편</h2>
-          <Dots total={all.answers} lit={all.doses.length} vague={all.vague.length} label={`AI 답 ${all.answers}편 가운데 얼마나 바를지 말한 답 ${all.doses.length}편, 충분히 바르라고만 한 답 ${all.vague.length}편`} />
-          <p className="lead">
-            {weekLabel(all.from)}부터 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편입니다. SPF를 적은 답이 {all.spf}편인데, 얼마나 바를지 크기나 무게로 말한 답은 노란 점 {all.doses.length}편입니다. 흰 점 {all.vague.length}편은 충분히 바르라고만 했습니다. 출처:{" "}
-            <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
-              GenRank.com 선케어
-            </a>
-          </p>
+          <h2>SPF를 적은 AI 답 {all.spf}편, 덜 바르면 몇이 되는지는 {all.less.length}편</h2>
+          <Dots total={all.spf} lit={all.label.length} label={`SPF를 적은 AI 답 ${all.spf}편 가운데 그 숫자가 바르는 양에 달렸다고 말한 답 ${all.label.length}편`} />
+          <div className="quotes">
+            <p className="lead">
+              {weekLabel(all.from)}부터 {all.weeks}주 동안 GenRank.com이 받은 선크림 답 {all.answers}편을 셌습니다. SPF를 적은 {all.spf}편 가운데 그 숫자가 바르는 양에 달렸다고 말한 답은 노란 점 {all.label.length}편이고, 덜 바르면 SPF가 몇이 되는지 말한 답은 {all.less.length}편입니다. <a href={KOREA.url} target="_blank" rel="noreferrer">한국 환자 조사</a>에서 절반(55.3%)이 고른 1cm를 넣어 계산하면 {spfLeft(50, partOf(10))}입니다. 출처:{" "}
+              <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
+                GenRank.com 선케어
+              </a>
+            </p>
+            <details>
+              <summary>노란 점 {all.label.length}편 읽기</summary>
+              <Quotes list={all.label} />
+            </details>
+          </div>
         </div>
         <table className="ais">
-          <caption>AI {all.ais.length}곳의 답을 모두 읽고 센 것</caption>
+          <caption>{loud.ai}는 ‘충분히 바르세요’가 {loud.vague}편, 얼마인지는 {loud.doses}편</caption>
           <thead>
             <tr>
               <th scope="col">{all.weeks}주 합계</th>
