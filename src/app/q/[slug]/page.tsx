@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { countAll } from "@/lib/count";
 import { QUESTIONS, questionLink } from "@/lib/questions";
 import { tryWeek, weekLabel } from "@/lib/week";
+import { Empty, Failed } from "@/app/Notice";
 import { Products } from "@/app/Products";
 
 export const dynamic = "force-dynamic";
@@ -35,9 +36,7 @@ export default async function QuestionPage({ params }: Props) {
       <section className="night ask">
         <h1>{q.text}</h1>
         {data && !said.length ? (
-          <p className="lead" role="status">
-            {weekLabel(data.week)}에는 이 질문의 AI 답이 없습니다. 아래에서 지난 답을 볼 수 있습니다.
-          </p>
+          <Empty week={data.week} what="이 질문의 AI 답이">아래에서 지난 답을 볼 수 있습니다.</Empty>
         ) : data ? (
           <>
             <p className="lead">
@@ -66,9 +65,7 @@ export default async function QuestionPage({ params }: Props) {
             </table>
           </>
         ) : (
-          <p className="lead" role="alert">
-            {why}
-          </p>
+          <Failed why={why} />
         )}
         <Link className="main" href="/" prefetch={false}>
           얼마나 짜는지 재 보기

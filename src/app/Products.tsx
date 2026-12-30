@@ -15,7 +15,7 @@ export function Products({ list }: { list: Week["products"] }) {
           </Link>
           <span>
             {p.spf ? `SPF ${p.spf >= 50 ? "50+" : p.spf}` : "SPF는 답에 없음"}
-            {p.ml && ` · ${p.ml}${p.form === "cream" ? "ml" : "g"}`} · AI {p.ais.length}곳{p.fresh && " · 이번 주에 처음 나옴"}
+            {p.ml && ` · ${p.ml}${p.form === "cream" ? "ml" : "g"}`} · AI {p.ais.length}곳{p.fresh && " · 지난주에는 없던 제품"}
           </span>
           {p.form !== "cream" ? (
             <span>{p.form === "stick" ? "짜지 않고 문질러 바르는 제품" : "짜서 쓰지 않아 크기로 잴 수 없는 제품"}</span>

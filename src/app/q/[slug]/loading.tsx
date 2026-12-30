@@ -1,1 +1,1 @@
-export { default } from "@/app/Reading";
+export { default } from "@/app/Notice";

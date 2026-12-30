@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Mornings />
           <nav>
             <Link href="/#tube" prefetch={false}>내 통</Link>
-            <Link href="/#products" prefetch={false}>제품</Link>
+            <Link href="/p" prefetch={false}>제품</Link>
             <Link href="/#how" prefetch={false}>계산법</Link>
           </nav>
         </header>
@@ -35,9 +35,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer>
           <p className="mark">통에 적힌 SPF는 500원 동전만큼 짠 사람의 것입니다.</p>
           <nav>
-            <Link href="/#ai" prefetch={false}>AI 답</Link>
+            <Link href="/ai" prefetch={false}>AI 답</Link>
             <Link href="/#tube" prefetch={false}>쓰던 통</Link>
-            <Link href="/#products" prefetch={false}>제품</Link>
+            <Link href="/p" prefetch={false}>제품</Link>
             <Link href="/#questions" prefetch={false}>질문</Link>
             <Link href="/#how" prefetch={false}>계산법</Link>
           </nav>

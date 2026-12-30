@@ -80,6 +80,7 @@ main > section:not(.squeeze) { padding: clamp(56px, 10vw, 140px) var(--m); displ
 section > * { max-width: 100%; }
 main h2 { font-size: var(--head); }
 .ask h1, .stick h1, .problem h1 { font-size: var(--head); }
+.ask h2 { font-size: clamp(22px, 1rem + 1vw, 30px); margin-top: 16px; }
 .lead { font-size: var(--lead); line-height: 1.55; max-width: 40em; }
 .night { background: var(--ink); color: var(--white); --focus: var(--yellow); }
 .night :focus-visible { outline-color: var(--yellow); }
@@ -141,11 +142,11 @@ button:disabled { opacity: 0.45; cursor: default; }
 .sizes { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .sizes b { color: var(--yellow); }
 .said-coins td { text-align: right; padding-right: 0; font-size: 28px; font-weight: 900; line-height: 1.2; color: var(--yellow); white-space: nowrap; }
+.quotes .main { justify-self: start; }
 .quotes ul { display: grid; gap: 22px; }
-.quotes li { display: grid; gap: 4px; }
+.quotes li { display: grid; gap: 4px; align-content: start; }
 .quotes q { font-size: var(--lead); line-height: 1.5; }
 .quotes li a { font-size: var(--small); justify-self: start; padding: 8px 0; }
-.quotes details ul { padding-top: 16px; }
 
 .bottle { display: grid; gap: 28px; width: 100%; }
 .bottle form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; align-items: end; }
@@ -169,7 +170,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .products li > a, .asks li > a { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; padding: 6px 0; justify-self: start; }
 .products li > a:last-child, .asks li > a:last-child:not(:first-child) { font-size: var(--small); font-weight: 600; letter-spacing: 0; padding: 8px 0; }
 .products b { margin-top: 4px; background: var(--yellow); padding: 1px 7px; border-radius: 6px; }
-details .products { padding-top: 20px; }
 
 .how { display: grid; gap: 32px; }
 .how > div { display: grid; gap: 14px; max-width: 40em; }

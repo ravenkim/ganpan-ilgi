@@ -6,6 +6,7 @@ import { QUESTIONS, productLink, questionLink } from "@/lib/questions";
 import { STICK_PART } from "@/lib/sources";
 import { tryWeek, weekLabel } from "@/lib/week";
 import { MyDays } from "@/app/MyDays";
+import { Failed } from "@/app/Notice";
 import { Squeeze } from "@/app/Squeeze";
 
 export const dynamic = "force-dynamic"; // 답은 genrank.ts가 주 단위로 저장해 두므로 열 때마다 부르지 않는다
@@ -34,9 +35,9 @@ export default async function ProductPage({ params }: Props) {
     return (
       <>
         <Squeeze title="얼굴에 바를 만큼 선크림 짜 보세요" />
-        <section className="white" role="alert">
+        <section className="white">
           <h2>이 제품을 불러오지 못했습니다</h2>
-          <p className="lead">{why} 위의 짜 보기는 SPF 50, 50ml로 그대로 쓸 수 있습니다.</p>
+          <Failed why={why}>위의 짜 보기는 SPF 50, 50ml로 그대로 쓸 수 있습니다.</Failed>
         </section>
       </>
     );

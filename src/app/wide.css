@@ -39,7 +39,7 @@
   #ai { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; align-items: start; }
   #ai > .count, #ai > .quotes:last-child { grid-column: 1 / -1; }
   .ais { margin-top: 32px; }
-  .quotes:last-child ul { grid-template-columns: 1fr 1fr; gap: 36px 64px; }
+  .quotes:last-child ul, .ask .quotes ul { grid-template-columns: 1fr 1fr; gap: 36px 64px; }
   .bottle { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
   .found { padding: 36px; grid-template-columns: auto 1fr; gap: 16px 36px; }
   .found > * { grid-column: 2; justify-self: start; }

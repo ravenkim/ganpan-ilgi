@@ -43,3 +43,7 @@ const WHY: Partial<Record<GenRankError["kind"], string>> = {
 
 /** '2026-12-20' → '2026년 12월 20일 주' */
 export const weekLabel = (week: string) => `${week.slice(0, 4)}년 ${Number(week.slice(5, 7))}월 ${Number(week.slice(8))}일 주`;
+/** '2026-12-20' → '12월 20일' */
+export const dayOf = (week: string) => weekLabel(week).slice(6, -2);
+/** 측정은 일요일마다 한 번이다 */
+export const nextWeek = (week: string) => new Date(Date.parse(week) + 7 * 86_400_000).toISOString().slice(0, 10);

@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { type Said, countAll } from "@/lib/count";
+import { countAll } from "@/lib/count";
 import { COINS, COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
 import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
 import { SOURCES } from "@/lib/sources";
-import { tryWeek, weekLabel } from "@/lib/week";
+import { dayOf, nextWeek, tryWeek, weekLabel } from "@/lib/week";
 import { Bottle } from "./Bottle";
 import { Dots } from "./Dots";
+import { Empty, Failed } from "./Notice";
 import { Products } from "./Products";
+import { Quotes } from "./Quotes";
 import { Squeeze } from "./Squeeze";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -19,7 +21,7 @@ export default async function Home() {
   const tubes = data?.products.filter((p) => p.ml && p.form === "cream") ?? [];
   const named = tubes.filter((p) => p.ais.length > 1); // AI 두 곳 이상이 말한 것
   const many = named.slice(0, 6); // 휴대폰에서 길어지지 않게 가나다순 여섯 개만 펴 둔다
-  const rest = data?.products.filter((p) => !many.includes(p)) ?? [];
+  const fresh = data?.products.filter((p) => p.fresh).length;
   const list = data?.products.filter((p) => p.form === "cream").map(({ slug, name, ml, spf, told, dosed, before }) => ({ slug, name, ml: ml ?? 50, guess: !ml, spf, told, dosed, before })) ?? [];
   const now = data?.rows[0];
   // 이번 주 답이 500원보다 작은 동전을 정량이라고 했으면 첫 화면에서 그만큼 짜 볼 수 있게 한다
@@ -46,10 +48,6 @@ export default async function Home() {
                 GenRank.com 선케어
               </a>
             </p>
-            <details>
-              <summary>노란 점 {all.label.length}편 읽기</summary>
-              <Quotes list={all.label} />
-            </details>
           </div>
         </div>
         <table className="ais">
@@ -76,10 +74,6 @@ export default async function Home() {
         <div className="quotes">
           <h3>‘충분히’라고만 한 {all.vague.length}편</h3>
           <Quotes list={all.vague.slice(0, 2)} />
-          <details>
-            <summary>나머지 {all.vague.length - 2}편 보기</summary>
-            <Quotes list={all.vague.slice(2)} />
-          </details>
         </div>
         <div className="quotes">
           <h3>얼마인지 말한 {all.doses.length}편도 크기가 {all.sizes.length}가지입니다</h3>
@@ -102,10 +96,9 @@ export default async function Home() {
             </tbody>
           </table>
           <Quotes list={[...all.doses.filter((d) => COINS[d.size] < COIN_MM), ...all.doses.filter((d) => d.size === all.sizes[0][0])].slice(0, 2)} />
-          <details>
-            <summary>{all.doses.length}편 모두 보기</summary>
-            <Quotes list={all.doses} />
-          </details>
+          <Link className="main" href="/ai" prefetch={false}>
+            AI가 한 말 모두 읽기
+          </Link>
         </div>
       </section>
 
@@ -118,25 +111,22 @@ export default async function Home() {
       <section className="white" id="products">
         <h2>이번 주 AI가 권한 선크림, 며칠이면 비어야 하나</h2>
         {data && !data.products.length ? (
-          <p className="lead" role="status">{weekLabel(data.week)} AI 답에는 선크림 제품이 나오지 않았습니다. 다음 측정은 일요일입니다.</p>
+          <Empty week={data.week} what="AI가 권한 선크림이">위의 짜 보기와 통 재기는 그대로 쓸 수 있습니다.</Empty>
         ) : data ? (
           <>
             <p className="lead">
-              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {named.length}개 가운데 가나다순으로 앞의 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수입니다. 다음 측정은 {dayOf(nextWeek(data.week))} 일요일입니다. 출처:{" "}
+              {weekLabel(data.week)}에 잰 AI 답에서 용량을 알 수 있고 AI 두 곳 이상이 말한 {named.length}개 가운데 가나다순으로 앞의 {many.length}개입니다. 하루 한 번 얼굴에만 정량을 바를 때의 날수입니다.{fresh ? ` 이번 주에 나온 ${data.products.length}개 가운데 ${fresh}개는 지난주에 없던 제품입니다.` : ""} 다음 측정은 {dayOf(nextWeek(data.week))} 일요일입니다. 출처:{" "}
               <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
                 GenRank.com 선케어
               </a>
             </p>
             <Products list={many} />
-            <details>
-              <summary>선스틱과 스프레이까지 나머지 {rest.length}개 모두 보기</summary>
-              <Products list={rest} />
-            </details>
+            <Link className="main" href="/p" prefetch={false}>
+              선스틱까지 {data.products.length}개 모두 보기
+            </Link>
           </>
         ) : (
-          <p className="lead" role="alert">
-            {why} 위의 짜 보기와 통 재기는 그대로 쓸 수 있습니다.
-          </p>
+          <Failed why={why}>위의 짜 보기와 통 재기는 그대로 쓸 수 있습니다.</Failed>
         )}
       </section>
 
@@ -213,25 +203,5 @@ export default async function Home() {
         </details>
       </section>
     </>
-  );
-}
-
-/** 측정은 일요일마다 한 번이다 */
-const nextWeek = (week: string) => new Date(Date.parse(week) + 7 * 86_400_000).toISOString().slice(0, 10);
-/** '2026-12-20' → '12월 20일' */
-const dayOf = (week: string) => weekLabel(week).slice(6, -2);
-
-function Quotes({ list }: { list: Said[] }) {
-  return (
-    <ul>
-      {list.map((d) => (
-        <li key={d.week + d.ai + d.slug}>
-          <q>{d.quote}</q>
-          <a href={questionLink(d.slug)} target="_blank" rel="noreferrer">
-            {d.ai}, {weekLabel(d.week)}, {QUESTIONS.find((q) => q.slug === d.slug)?.short}
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
