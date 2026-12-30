@@ -137,6 +137,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const shown = part ? mmOf(part) : demo ? demo : received ?? log?.at(-1)?.mm ?? USUAL;
   const range = spfLeft(spf, partOf(shown));
   const enough = part >= 0.95;
+  const kept = log?.at(-1)?.date === today(); // 저절로 채운 것은 남기지 않으므로 직접 짠 날에만 참이다
   const small = mm < LEAST;
   const last = before.at(-1), grew = last ? mm - last.mm : 0;
   const result = told
@@ -147,7 +148,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
       ? `받은 ${received}mm는 SPF ${spfLeft(spf, partOf(received))}, 나는 ${mm}mm로 ${range}입니다. ${enough ? `통에 적힌 ${label}만큼 짰습니다.` : partOf(received) >= 0.95 ? "나만 덜 짰습니다." : `통에는 둘 다 ${label}입니다.`}`
     : enough
       ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다.`
-      : `지름 ${mm}mm(${last && grew ? `${dayText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). 지금처럼 ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
+      : `지름 ${mm}mm(${last && grew ? `${dayText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
 
   return (
     <>
@@ -178,7 +179,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !told && <> <a href="#plan">내 통에 맞추기</a></>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !told && !received && kept && <> 오늘 크기를 기록했습니다. {tube ? <a href="#week">7일 기록 보기</a> : <a href="#alarm">내일 아침 알림 받기</a>}</>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
         </p>
         <button
           type="button"

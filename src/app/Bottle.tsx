@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FACE_CM2, type Face, daysOf, fullGram, gramPerUse, mmOf, spfAt, spfText } from "@/lib/dose";
 import { Cream } from "./Cream";
-import type { Item } from "./Plan";
+import { type Item, Options } from "./Plan";
 import { useScale } from "./Scale";
 import { type Tube, dayText, daysBetween, openCalendar, today, useSaved } from "./store";
 
@@ -46,11 +46,7 @@ export function Bottle({ items }: { items: Item[] }) {
               }}
             >
               <option value="">목록에 없음</option>
-              {items.map((i) => (
-                <option key={i.name} value={i.name}>
-                  {i.name}{!i.guess && ` ${i.ml}ml`}
-                </option>
-              ))}
+              <Options items={items} />
             </select>
           </label>
         )}

@@ -94,6 +94,7 @@ details { width: 100%; }
 
 /* 짠 다음에 할 일 */
 .plan { scroll-margin-top: 0; }
+#alarm { scroll-margin-top: 16px; }
 .times { display: flex; flex-wrap: wrap; background: #ecbf9f; border-radius: 20px; padding: 10px; }
 .week i { display: block; aspect-ratio: 1; border-radius: 50%; background: #fffdf9; }
 .plan form { width: 100%; max-width: 640px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px 14px; background: var(--white); border-radius: 24px; padding: 22px 18px 14px; }

@@ -50,7 +50,7 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
       )}
       <div>{fitted ? "맞춰 둔 실물 크기로 그렸습니다." : "크림은 이 화면의 크기를 어림해 그렸습니다."} <Calibrate>{fitted ? "다시 맞추기" : "동전이나 카드로 맞추기"}</Calibrate></div> {/* p 안에는 dialog를 둘 수 없다 */}
 
-      <form onSubmit={(e) => (e.preventDefault(), keep(true))}>
+      <form id="alarm" onSubmit={(e) => (e.preventDefault(), keep(true))}>
         {items.length > 0 ? (
           <label className="wide">
             내 선크림 (이번 주 AI가 권한 것)
@@ -100,16 +100,23 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
   );
 }
 
+/** 고르는 목록은 화면이 뜬 뒤에 채운다. 같은 120여 개가 첫 HTML에 세 번 들어가 정작 읽을 글을 뒤로 밀고 있었다 */
+export function Options({ items }: { items: Item[] }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready && items.map((i) => (
+    <option key={i.name} value={i.name}>
+      {i.name}{!i.guess && ` ${i.ml}ml`}
+    </option>
+  ));
+}
+
 /** 이번 주 AI 답에 나온 선크림에서 내 통 고르기. 순위가 아니라 가나다순이다. */
 export function Pick({ items, pick, setPick, none }: { items: Item[]; pick: Item; setPick: (item: Item) => void; none: string }) {
   return (
     <select aria-label="내 선크림" value={items.some((i) => i.name === pick.name) ? pick.name : ""} onChange={(e) => setPick(items.find((i) => i.name === e.target.value) ?? ANY)}>
       <option value="">{none}</option>
-      {items.map((i) => (
-        <option key={i.name} value={i.name}>
-          {i.name}{!i.guess && ` ${i.ml}ml`}
-        </option>
-      ))}
+      <Options items={items} />
     </select>
   );
 }
