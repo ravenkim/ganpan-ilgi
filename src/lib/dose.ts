@@ -1,7 +1,7 @@
 // 짠 양을 SPF로 바꾸는 계산. 근거는 src/lib/sources.ts와 README의 '계산하는 법'.
 export const COIN_MM = 26.5; // 500원 동전 지름. 한국 피부과에서 얼굴에 바르라고 가르치는 크기
 /** AI가 답에서 말하는 동전들의 지름(mm). 한국은행 발행 주화 */
-export const COINS: Record<string, number> = { "500원 동전": COIN_MM, "50원 동전": 21.6 };
+export const COINS: Record<string, number> = { "500원 동전": COIN_MM, "100원 동전": 24, "50원 동전": 21.6 };
 export const TEST_MG = 2; // SPF를 시험할 때 피부 1㎠에 바르는 양(mg)
 export const FACE_CM2 = { 여성: 371, 남성: 419 } as const; // 식약청이 잰 성인 얼굴 면적의 평균
 export type Face = keyof typeof FACE_CM2;

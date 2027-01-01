@@ -117,7 +117,7 @@ export default async function Home() {
         ) : data ? (
           <>
             <p className="lead">
-              이번 주 AI가 권한 선크림은 {data.products.length}개입니다. 어느 것을 사든 50ml 한 통은 정량이면 {daysOf(50, fullGram("여성"))}일에 빕니다. <MyDays ml={50} end="." />
+              SPF 50+를 1cm만 짜면 {spfLeft(50, partOf(10))}, <b>SPF 30을 동전만큼 짜면 30</b>입니다. 어느 것을 사든 50ml 한 통은 정량이면 {daysOf(50, fullGram("여성"))}일에 빕니다. <MyDays ml={50} end="." />
             </p>
             <Products list={many} change />
             <Source when={`${dayOf(data.week)} 주에 ${news.length ? "새로 나온 크림" : "나온 크림"} 가운데 가나다순 ${many.length}개. 다음 측정은 ${dayOf(nextWeek(data.week))} 일요일`} />
@@ -143,12 +143,12 @@ export default async function Home() {
                 </Link>
                 {said && (
                   <>
-                    <span>답 {said.length}편 가운데 SPF를 적은 답 {said.filter((s) => s.spf).length}편</span>
+                    <span>SPF를 적은 답 {said.filter((s) => s.spf).length}편</span>
                     <span className="big">
                       양을 말한 답 <strong>{said.filter((s) => s.dose).length}편</strong>
                     </span>
-                    <a href={questionLink(q.slug)} target="_blank" rel="noreferrer" aria-label={`${q.text} GenRank.com 답 원문`}>
-                      GenRank.com 답 원문
+                    <a href={questionLink(q.slug)} target="_blank" rel="noreferrer" aria-label={`${q.text} GenRank.com 답 ${said.length}편 원문`}>
+                      GenRank.com 답 {said.length}편 원문
                     </a>
                   </>
                 )}

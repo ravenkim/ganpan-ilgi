@@ -60,7 +60,7 @@ export default async function QuestionPage({ params }: Props) {
                 ))}
               </tbody>
             </table>
-            <Source href={questionLink(q.slug)} when={`${weekLabel(data.week)}에 잰 이 질문의 답 원문`} />
+            <Source href={questionLink(q.slug)} page={`이 질문의 답 ${said.length}편 원문`} when={weekLabel(data.week)} />
           </>
         ) : (
           <Failed why={why} />

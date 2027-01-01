@@ -57,6 +57,10 @@ dialog h2 { font-size: 24px; padding-right: 56px; }
 .photo > :not(img) { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
 .photo b { display: grid; place-items: center; background: #c4c7ca; color: #75797d; font-size: 34px; font-weight: 800; }
 .photo:has(b) { background: var(--sky); }
+.kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-weight: 700; }
+.kinds legend { float: left; width: 5em; margin-right: -20px; } /* 슬라이더 이름과 같은 자리에서 시작한다 */
+.kinds input { accent-color: var(--ink); }
+.kinds label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 dialog label:has(input[type="range"]) { display: grid; grid-template-columns: 5em 1fr; align-items: center; font-weight: 700; }
 .photo i { cursor: grab; border: 3px solid var(--yellow); box-shadow: 0 0 0 2px var(--ink); }
 .photo i::after { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 56px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; } /* 작아도 엄지로 잡힌다 */
@@ -115,9 +119,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 /* 점은 답 한 편. 고른 말을 하지 않은 답은 아래로 떨어진다 */
 .sift { position: relative; display: grid; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .dots { width: 100%; height: auto; overflow: hidden; }
-.dots path { transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.5) var(--wait, 0s); }
-.dots .off { fill: #5b574c; }
-.dots .lit { fill: var(--yellow); }
+.dots path { stroke-linecap: round; transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.5) var(--wait, 0s); }
+.dots .off { stroke: #5b574c; stroke-width: 5.2; }
+.dots :is(.lit, .kept) { stroke: var(--yellow); stroke-width: 8.8; }
 .sift:has(input[value="1"]:checked) .off, .sift:has(input[value="2"]:checked) :is(.off, .lit) { transform: translateY(105%); }
 .sift:has(input[value="1"]:checked) .lit { transform: translateY(36%) scale(var(--big)); }
 .sift label { position: relative; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 24px; background: #35312a; font-weight: 700; cursor: pointer; }

@@ -39,7 +39,7 @@ README에서 줄인 자세한 내용입니다.
 | 내 통을 고르고 누르는 동안 짜기 | `/` 첫 화면 | `src/app/Squeeze.tsx`, `Cream.tsx` |
 | 처음 온 사람에게 1cm가 500원어치로 커지는 것을 한 번 보여 주기. 다시 온 사람, 움직임 줄이기를 켠 휴대폰에서는 하지 않음 | `/` 첫 화면 | `Squeeze.tsx`의 `SHOW` |
 | 이번 주 AI 답이 500원보다 작은 동전을 정량이라고 했으면, 그만큼 짜서 SPF가 어떻게 되는지 보기 | `/` 첫 화면의 ‘AI가 말한 50원만큼’ | `src/app/page.tsx`의 `low`, `Squeeze.tsx`의 `auto` |
-| 손바닥의 진짜 크림을 500원 동전과 함께 찍어 재기. 동전이 자가 되므로 화면 크기를 맞추지 않아도 됨 | `/` 첫 화면의 ‘사진으로 재기’ | `src/app/Photo.tsx` |
+| 손바닥의 진짜 크림을 500원이나 100원 동전과 함께 찍어 재기. 동전이 자가 되므로 화면 크기를 맞추지 않아도 됨 | `/` 첫 화면의 ‘사진으로 재기’ | `src/app/Photo.tsx` |
 | 짠 뒤 이어서 할 일: 몇 번 짜야 하는지, 다 쓰는 날, 7일 아침 알림(.ics) | `/` 둘째 화면 | `src/app/Plan.tsx`, `src/app/suncream.ics/route.ts`, `src/lib/ics.ts` |
 | 동전이나 카드를 대서 실물 크기 맞추기 | `/` 둘째 화면의 ‘동전이나 카드로 맞추기’ | `src/app/Scale.tsx`, `src/lib/screen.ts` |
 | AI 답에서 빠진 것을 골라내 보기 | `/#ai` | `src/app/Dots.tsx`, `src/lib/read.ts`, `count.ts` |

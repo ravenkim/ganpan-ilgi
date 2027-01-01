@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { CATEGORY_LINK } from "@/lib/questions";
 import { dayOf, nextWeek, weekLabel } from "@/lib/week";
+import { Retry } from "./Retry";
 
 /** 느릴 때. 제품과 질문 화면을 처음 여는 동안 보인다(각 폴더의 loading.tsx) */
 export default function Slow() {
@@ -26,16 +27,16 @@ export function Empty({ week, what, children }: { week: string; what: string; ch
 export function Failed({ why, children }: { why: string; children?: ReactNode }) {
   return (
     <p className="lead" role="alert">
-      {why} {children}
+      {why} {children} <Retry />
     </p>
   );
 }
 
-/** 데이터 바로 아래에 붙는 한 줄: 언제 잰 어느 답인지와 GenRank.com 링크 */
-export function Source({ when, href = CATEGORY_LINK }: { when: string; href?: string }) {
+/** 데이터 바로 아래에 붙는 한 줄: 언제 잰 어느 답인지와 그 답이 있는 GenRank.com 페이지 */
+export function Source({ when, page = "선케어", href = CATEGORY_LINK }: { when: string; page?: string; href?: string }) {
   return (
     <p className="source">
-      출처: <a href={href} target="_blank" rel="noreferrer">GenRank.com</a>, {when}
+      출처: <a href={href} target="_blank" rel="noreferrer">GenRank.com {page}</a>, {when}
     </p>
   );
 }

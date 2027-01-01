@@ -30,8 +30,8 @@ export function Products({ list, change }: { list: Week["products"]; change?: bo
           ) : (
             <span>용량은 답에 없음</span>
           )}
-          <a href={productLink(p.slug)} target="_blank" rel="noreferrer" aria-label={`${p.name}, GenRank.com에서 보기`}>
-            GenRank.com에서 보기
+          <a href={productLink(p.slug)} target="_blank" rel="noreferrer" aria-label={`${p.name}, GenRank.com 답 ${p.told}편 원문`}>
+            GenRank.com 답 {p.told}편 원문
           </a>
         </li>
       ))}

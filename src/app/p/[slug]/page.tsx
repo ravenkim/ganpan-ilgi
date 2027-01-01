@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: Props) {
       <section className="white">
         <h2>{p.form !== "cream" ? "이번 주 AI가 한 말" : p.name}</h2>
         <p className="lead">
-          {weekLabel(week!)} AI 답 {p.told}편에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {p.dosed}편입니다.{" "}
+          {weekLabel(week!)} <a href={productLink(p.slug)} target="_blank" rel="noreferrer">GenRank.com 답 {p.told}편</a>에 나왔고, 그 가운데 얼굴에 바를 양을 말한 답은 {p.dosed}편입니다.{" "}
           {p.spf || p.form === "other" ? "" : "답에 SPF가 적혀 있지 않아 50으로 놓고 셉니다. 통에 적힌 값을 확인하세요. "}
           {p.form === "cream" && (p.ml ? `${p.ml}ml 한 통은 정량을 하루 한 번 바르면 ${daysOf(p.ml, fullGram("남성"))}~${daysOf(p.ml, fullGram("여성"))}일입니다. ` : "답에 용량이 적혀 있지 않아 50ml로 셉니다. ")}
           {p.ml && p.form === "cream" && <MyDays ml={p.ml} end="." />}{p.form === "cream" && " 어느 제품이든 덜 짜면 똑같이 줄어듭니다."}
@@ -96,11 +96,6 @@ export default async function ProductPage({ params }: Props) {
             </li>
           ))}
         </ul>
-        <p>
-          <a href={productLink(p.slug)} target="_blank" rel="noreferrer">
-            GenRank.com에서 이 제품 보기
-          </a>
-        </p>
       </section>
     </>
   );
