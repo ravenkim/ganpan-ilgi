@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "오백원어치",
     short_name: "오백원어치",
-    description: "선크림을 화면에 실물 크기로 짜 보고, 짠 만큼의 SPF를 봅니다.",
+    description: "선크림을 화면에 실물 크기로 짜서 얼굴에 바르고, 어디에서 끝나는지 봅니다.",
     lang: "ko",
     start_url: "/",
     display: "standalone",

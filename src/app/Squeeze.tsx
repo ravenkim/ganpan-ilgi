@@ -3,8 +3,10 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Links } from "./Links";
 import { productLink } from "@/lib/questions";
+import { BRUSH, H, percentOf, spread } from "@/lib/face";
 import { COIN_MM, fullGram, mmOf, partOf, spfLabel, spfLeft, timesOf } from "@/lib/dose";
 import { Cream } from "./Cream";
+import { Face, type Spread } from "./Face";
 import { Photo } from "./Photo";
 import { ANY, type Item, Pick, Plan } from "./Plan";
 import { useScale } from "./Scale";
@@ -14,7 +16,6 @@ const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
 const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
 const LEAST = 5; // 이보다 작으면(mm) 잘못 누른 것으로 보고 내 양으로 남기지 않는다
 const AUTO = 0.4; // '마저 짜기'의 빠르기
-const SHOW = [900, 1700, 1500, 350]; // 처음 온 사람에게 한 번 보여 주기(ms): 1cm로 기다림, 동전까지 짜기, 멈춤, 1cm로 돌아가기
 const USUAL = 10; // 짜기 전에 보여 주는 크기(mm). 한국 환자 조사에서 가장 많이 고른 1cm
 
 type Props = { title: ReactNode; intro?: ReactNode; item?: Item; received?: number; items?: Item[]; week?: string; coin?: { name: string; mm: number; from: string; href: string } }; // from = 그렇게 말한 AI와 주
@@ -24,7 +25,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const [tube] = useSaved<Tube>("tube");
   const spf = pick.spf ?? 50; // 답에 SPF가 없던 제품
   const [part, setPart] = useState(0);
-  const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done">("idle");
+  const [mode, setMode] = useState<"idle" | "hold" | "auto" | "done" | "rub">("idle");
   const [sent, setSent] = useState("");
   const [log, saveLog] = useSaved<Mine[]>("log");
   const [scale] = useScale();
@@ -33,8 +34,9 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const [filled, setFilled] = useState(false); // 내 양 위에 동전만큼 마저 채운 것
   const before = (log ?? []).filter((d) => d.date !== today()); // 하루에 하나만 남긴다
   const running = mode === "hold" || mode === "auto";
-  const [demo, setDemo] = useState(0); // 보여 주는 동안의 크기(mm). 내 양으로 남기지 않는다
-  const seen = useRef(false);
+  // 얼굴에 바르는 동안: 얼마나 발렸는지, 저절로 바르는지, 얇게 폈는지, 내 얼굴(앞 카메라)인지
+  const [skin, setSkin] = useState<Spread>({ percent: 0, over: false, bare: [] });
+  const [self, setSelf] = useState(false), [thin, setThin] = useState(false), [camera, setCamera] = useState(false), [noCamera, setNoCamera] = useState(false);
 
   // 기억해 둔 통이 있으면 그 통으로 짠다
   useEffect(() => {
@@ -56,21 +58,6 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [mode]);
-
-  // 처음 온 사람에게는 1cm가 동전만큼 커지며 SPF가 통에 적힌 숫자가 되는 것을 한 번 보여 준다. 손대면 바로 멈춘다
-  useEffect(() => {
-    if (mode !== "idle" || seen.current || log || tube || received || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const [wait, grow, stay, back] = SHOW, begin = performance.now();
-    let frame = requestAnimationFrame(function tick(time) {
-      const t = time - begin - wait;
-      if (t > 0) seen.current = true;
-      if (t > grow + stay + back) return setDemo(0);
-      const q = t < grow + stay ? Math.min(1, t / grow) : 1 - (t - grow - stay) / back;
-      if (t > 0) setDemo(USUAL + (COIN_MM - USUAL) * q);
-      frame = requestAnimationFrame(tick);
-    });
-    return () => (cancelAnimationFrame(frame), setDemo(0));
-  }, [mode, log, tube, received]);
 
   // 창을 벗어나면 손을 뗀 것으로 본다
   useEffect(() => {
@@ -114,9 +101,30 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     setMode("done");
     saveLog([...before, { mm: size, date: today() }].slice(-7));
   }
+  /** 짠 크림을 얼굴에 바르기 시작한다 */
+  function face(mine = false) {
+    setSkin({ percent: 0, over: false, bare: [] });
+    setSent("");
+    setSelf(false);
+    setThin(false);
+    setNoCamera(false);
+    setCamera(mine);
+    setMode("rub");
+  }
+  /** 얼굴 위에서 동전만큼 더 짜서 저절로 다 바른다 */
+  function fill() {
+    now.current = 1;
+    setPart(1);
+    setTold(false);
+    setFilled(true);
+    setThin(false);
+    setSelf(true);
+  }
   function again() {
     now.current = 0;
     setPart(0);
+    setTold(false);
+    setCamera(false);
     setFilled(false);
     setSent("");
     setMode("idle");
@@ -125,7 +133,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     const url = `${location.origin}/s/${mm}`;
     const text = received
       ? `나는 ${mm}mm, SPF ${spfLeft(spf, partOf(mm))}. 보내 준 것은 ${received}mm, SPF ${spfLeft(spf, partOf(received))}. 통에는 둘 다 ${label}이래요.`
-      : `내 선크림은 지름 ${mm}mm. 통에는 SPF ${label}인데 이만큼이면 ${spfLeft(spf, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
+      : `내 선크림은 지름 ${mm}mm, ${percentOf(partOf(mm)) < 100 ? `제대로 바르면 얼굴의 ${percentOf(partOf(mm))}%에서 끝나요` : "얼굴 전체에 발려요"}. 통에는 SPF ${label}인데 다 펴면 ${spfLeft(spf, partOf(mm))}래요. 얼마나 짜는지 보내 주세요.`;
     try {
       if (navigator.share) await navigator.share({ text, url });
       else {
@@ -140,7 +148,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const mm = Math.max(1, Math.round(mmOf(part)));
   const label = spfLabel(spf);
   // 짜기 전에는 받은 크기, 지난번에 짠 크기, 흔히 짜는 크기 가운데 있는 것을 놓아 둔다
-  const shown = part ? mmOf(part) : demo ? demo : received ?? log?.at(-1)?.mm ?? USUAL;
+  const shown = part ? mmOf(part) : received ?? log?.at(-1)?.mm ?? USUAL;
   const range = spfLeft(spf, partOf(shown));
   const enough = part >= 0.95;
   const mine = log?.at(-1)?.date === today() ? log.at(-1)!.mm : 0; // 오늘 직접 짠 크기. 저절로 채운 것은 남기지 않는다
@@ -159,39 +167,66 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
       ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다.`
       : `지름 ${mm}mm(${last && grew ? `${pastText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
 
+  const whole = part >= 0.95;
+  const rubbed = thin
+    ? <>{mm}mm를 얼굴 전체에 펴면 어디나 SPF {range}입니다. 500원 동전만큼이면 다 통에 적힌 대로입니다.</>
+    : skin.over
+      ? whole ? "500원어치는 얼굴 전체에 발립니다. 여기까지가 통에 적힌 SPF입니다." : <>{mm}mm는 얼굴의 {skin.percent}%에서 끝났습니다. 맨얼굴로 남은 곳은 {skin.bare.join(", ")}입니다.</>
+      : self ? "" : camera ? "점선에 얼굴을 맞추고 화면을 문지르세요. 카메라 화면은 저장하거나 보내지 않습니다." : noCamera ? "카메라를 켜지 못했습니다. 브라우저에서 카메라를 허용하거나, 이 그림 얼굴에 바르세요." : "얼굴을 손가락으로 문지르세요. 짠 만큼만 발립니다.";
+
   return (
     <>
-    <section className={`squeeze ${mode === "idle" && demo ? "show" : mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
+    <section className={`squeeze ${mode}`} style={scale ? ({ "--mm": `${scale}px` } as React.CSSProperties) : undefined}>
       <div className="body">
-        <h1>{title}</h1>
+        <h1 className={mode === "rub" ? "sr" : undefined}>{title}</h1>
         <p className="label">
           {!part && items.length ? (
             <Pick items={items} pick={pick} setPick={setPick} none={`AI가 권한 ${items.length}개에서 내 통 고르기`} />
           ) : (
-            <small>{part ? (told ? `AI가 말한 ${coin!.name}만큼이면 (통에는 ${label})` : filled ? "500원 동전만큼이면" : `내가 짠 만큼 어림하면 (통에는 ${label})`) : item ? `${item.name}${item.spf ? "" : ", 답에 SPF가 없어 50으로 셈"}` : "통에 적힌 SPF는 짜는 만큼 바뀝니다"}</small>
+            <small>{mode === "rub" ? (thin ? `같은 양을 얼굴 전체에 얇게 펴면 (통에는 ${label})` : `하얀 데만 통에 적힌 SPF ${label}`) : part ? (told ? `AI가 말한 ${coin!.name}만큼이면 (통에는 ${label})` : filled ? "500원 동전만큼이면" : `내가 짠 만큼 어림하면 (통에는 ${label})`) : item ? `${item.name}${item.spf ? "" : ", 답에 SPF가 없어 50으로 셈"}` : "통에 적힌 SPF는 짜는 만큼 바뀝니다"}</small>
           )}
-          <span className={range.length > 4 ? "num long" : "num"}>
-            <i>{range !== label && <s aria-label={`통에는 ${label}`}>{label}</s>}SPF</i> {range}
+          <span className="row">
+          <span className={range.length > 4 && !(mode === "rub" && !thin) ? "num long" : "num"}>
+            {mode === "rub" && !thin ? <><i>얼굴의</i> {skin.percent}%</> : <><i>{range !== label && <s aria-label={`통에는 ${label}`}>{label}</s>}SPF</i> {range}</>}
+          </span>
+          {mode === "idle" && partOf(shown) < 0.95 && <small>그만큼을 얼굴에<br />다 펴 바르면</small>}
           </span>
         </p>
       </div>
       <Shoulder />
       <div className="palm">
-        <img src="/art/hand.webp" width={498} height={1134} alt="" />
+        <img className="hand" src="/art/hand.webp" width={498} height={1134} alt="" />
         <b className="stream" />
         {received && <i className="ring got" style={{ width: `calc(var(--mm) * ${received})`, height: `calc(var(--mm) * ${received})` }} />}
         <i className="ring on" />
         <Cream mm={shown} scale={scale} />
         {partOf(shown) < 0.45 && <span className="ringname">500원 동전</span>}
         {nth > 0 && <span className="full" aria-hidden="true">{nth}번째</span>}
-        {!part && demo >= COIN_MM * 0.97 && <span className="full">500원어치</span>}
-        {!part && !demo && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반이 짠 1cm"}</span>}
+        {(mode === "idle" || mode === "rub") && (
+          <Face part={mode === "rub" ? part : partOf(shown)} live={mode === "rub"} self={self} thin={thin} camera={camera} onSpread={mode === "rub" ? setSkin : undefined} onNoCamera={() => (setCamera(false), setNoCamera(true))}>
+            {mode === "idle" && <span className="until" style={{ top: `${(spread(partOf(shown)).end[1] + BRUSH) / H * 100}%` }}>{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반이 짠 1cm"} <b>여기까지</b></span>}
+          </Face>
+        )}
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <><span className="sr">SPF {range}. </span>{result}{filled && mine > 0 && ` 기록은 ${mine}mm입니다.`}{!small && !told && !filled && !received && mine > 0 && <> 기록했습니다. {tube ? <a href="#week">7일 기록 보기</a> : <a href="#alarm">내일 아침 알림 받기</a>}</>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
+          {sent ? sent : mode === "rub" ? rubbed : mode === "done" ? <><span className="sr">SPF {range}. </span>{result}{filled && mine > 0 && ` 기록은 ${mine}mm입니다.`}{!small && !told && !filled && !received && mine > 0 && <> 기록했습니다. {tube ? <a href="#week">7일 기록 보기</a> : <a href="#alarm">내일 아침 알림 받기</a>}</>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
         </p>
+        {mode === "done" && !small ? (
+          <button key="face" type="button" className="main wide" autoFocus onClick={() => face()}>
+            얼굴에 발라 보기
+          </button>
+        ) : mode === "rub" ? (
+          skin.over && whole ? (
+            <a key="alarm" className="main wide" href="#alarm">내일 아침 알림 받기</a>
+          ) : (
+            <button key="rub" type="button" className="main wide" disabled={self && !skin.over} onClick={() => (thin ? fill() : skin.over ? setThin(true) : setSelf(true))}>
+              {thin ? "동전만큼 더 짜서 바르기" : skin.over ? "얼굴 전체에 얇게 펴 보기" : "저절로 바르기"}
+            </button>
+          )
+        ) : (
         <button
+          key="press"
           type="button"
           className="main press"
           onPointerDown={(e) => {
@@ -219,8 +254,23 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
         >
           {mode === "auto" ? `${told ? coin!.name : "500원"}만큼 짜는 중` : mode === "hold" ? "평소만큼 나왔으면 떼세요" : part >= MAX ? "다 짰습니다" : part && !told && !filled ? "누르면 더 나옵니다" : "누르고 있으면 나옵니다"}
         </button>
+        )}
         <div className="next">
-          {mode === "done" ? (
+          {mode === "rub" ? (
+            <>
+              <button type="button" className="text" onClick={() => face(!camera)}>
+                {camera ? "그림 얼굴에 바르기" : "내 얼굴에 바르기"}
+              </button>
+              <button type="button" className="text" onClick={again}>
+                다시 짜기
+              </button>
+              {!told && !filled && (
+                <button type="button" className="text" onClick={send}>
+                  {received ? "답장 보내기" : "내 양 보내기"}
+                </button>
+              )}
+            </>
+          ) : mode === "done" ? (
             <>
               {!enough && (
                 <button type="button" className="text" onClick={() => auto(COIN_MM)}>

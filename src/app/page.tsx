@@ -30,7 +30,7 @@ export default async function Home() {
 
   return (
     <>
-      <Squeeze title="얼굴에 바를 만큼 선크림 짜 보세요" intro={(
+      <Squeeze title="선크림 1cm는 이마에서 끝납니다" intro={(
         <>
           SPF를 적은 AI 답 {all.spf}편, 덜 짜면 몇인지는 <b>{all.less.length}편</b>
           <small><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com</a>, {dayOf(all.to)} 주까지 {all.weeks}주</small>
@@ -164,10 +164,10 @@ export default async function Home() {
         <div className="how">
           <div>
             <p>
-              SPF는 피부 1㎠에 2mg을 바르고 잰 값입니다. 한국 성인의 얼굴은 여성 {FACE_CM2.여성}㎠, 남성 {FACE_CM2.남성}㎠이니 한 번에 {fullGram("여성").toFixed(2)}~{fullGram("남성").toFixed(2)}g이 필요하고, 한국 피부과에서는 이 양을 500원 동전 크기({COIN_MM}mm)로 가르칩니다. 그래서 짠 크림의 넓이를 동전 넓이와 견줍니다.
+              SPF는 피부 1㎠에 2mg을 바르고 잰 값입니다. 한국 성인의 얼굴은 여성 {FACE_CM2.여성}㎠, 남성 {FACE_CM2.남성}㎠이니 한 번에 {fullGram("여성").toFixed(2)}~{fullGram("남성").toFixed(2)}g이 필요하고, 한국 피부과에서는 이 양을 500원 동전 크기({COIN_MM}mm)로 가르칩니다. 그래서 짠 크림의 넓이를 동전 넓이와 견줍니다. 1cm는 동전 넓이의 14%라서, 시험한 두께로 바르면 얼굴의 14%에서 끝납니다.
             </p>
             <p>덜 발랐을 때 SPF가 얼마나 줄어드는지는 논문마다 달라서, 가장 낮게 본 값과 가장 높게 본 값을 함께 적습니다. 낮은 쪽은 50을 바른 비율만큼 거듭제곱한 값이고, 높은 쪽은 비율대로 줄인 값입니다. 이 논문들은 1㎠에 0.5mg까지만 쟀으므로, 지름 13mm보다 적게 짠 값은 그 선을 이어 그은 어림입니다.</p>
-            <p>크림을 동전과 같은 두께로 짰다고 보고, 1ml를 1g으로 셉니다. 피부와 제품마다 실제 값은 다릅니다. 특정 제품의 품질을 판단하지 않으며 의료 조언이 아닙니다.</p>
+            <p>얼굴 그림은 눈, 눈썹, 입술을 뺀 정면 넓이를 100으로 놓고 이마부터 칠합니다. 옆얼굴과 굴곡은 세지 않은 어림입니다. 크림을 동전과 같은 두께로 짰다고 보고, 1ml를 1g으로 셉니다. 피부와 제품마다 실제 값은 다릅니다. 특정 제품의 품질을 판단하지 않으며 의료 조언이 아닙니다.</p>
           </div>
           <table>
             <caption>SPF 50+ 제품을 얼굴에 짰을 때</caption>

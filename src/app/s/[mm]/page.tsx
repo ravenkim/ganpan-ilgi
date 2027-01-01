@@ -15,7 +15,7 @@ async function read(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { mm, spf } = await read(params);
-  return { title: `선크림을 지름 ${mm}mm 짰더니 SPF ${spf}`, description: "SPF 50+ 선크림을 얼굴에 이만큼 바르는 손바닥이 왔습니다. 내 것도 화면에 실물 크기로 짜서 견줘 보세요.", robots: { index: false } };
+  return { title: `선크림을 지름 ${mm}mm 짰더니 SPF ${spf}`, description: "SPF 50+ 선크림을 이만큼 짜면 얼굴 어디에서 끝나는지 왔습니다. 내 것도 화면에 실물 크기로 짜서 견줘 보세요.", robots: { index: false } };
 }
 
 export default async function SentPage({ params }: Props) {

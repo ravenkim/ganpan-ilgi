@@ -10,8 +10,8 @@ import "./wide.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "오백원어치 | 선크림은 짜는 만큼만 SPF입니다", template: "%s | 오백원어치" },
-  description: "평소 얼굴에 바르는 만큼 선크림을 화면에 실물 크기로 짜 보세요. 통에 적힌 SPF 50이 내가 짠 양의 SPF로 바뀝니다.",
+  title: { default: "선크림 1cm는 이마에서 끝납니다 | 오백원어치", template: "%s | 오백원어치" },
+  description: "평소만큼 선크림을 화면에 실물 크기로 짜서 얼굴에 문질러 보세요. 통에 적힌 SPF 50이 얼굴 어디에서 끝나는지 보입니다.",
   openGraph: { siteName: "오백원어치", locale: "ko_KR", type: "website" },
   appleWebApp: { title: "오백원어치" },
   twitter: { card: "summary_large_image" },
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="https://www.genrank.com/ko-kr/c/products-beauty-suncare" target="_blank" rel="noreferrer">
               GenRank.com
             </a>
-            . 손바닥은 만든 그림이고 특정한 사람이 아닙니다. 의료 조언이 아니며, 피부 질환이 있으면 의사와 상의하세요.
+            . 얼굴과 손바닥은 만든 그림이고 특정한 사람이 아닙니다. 의료 조언이 아니며, 피부 질환이 있으면 의사와 상의하세요.
           </p>
           {REPO && (
             <p>
