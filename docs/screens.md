@@ -9,23 +9,26 @@ README에서 줄인 자세한 내용입니다.
 | 위치 | 보이는 것 | 글자 | 색 |
 |---|---|---|---|
 | 0~52px | 이름과 7일 고리 | 17px | 짙은 노랑 `#f2c400` |
-| 68~98px | “얼굴에 바를 만큼 선크림 짜 보세요” | 800, 26px | 튜브 노랑 `#ffd400`에 먹색 `#17140d` |
-| 98~142px | 내 통 고르기 | 700, 16px | 밑줄만 |
-| 142~220px | 줄 그은 50+와 남는 SPF 2~8 | 900, 78px | 먹색 |
-| 219~456px | 튜브 주둥이, 손바닥, 실물 크기 크림과 500원 동전 고리 | 15px | 하늘 `#6fc5f0`, 크림 흰색 |
-| 466~514px | SPF를 적은 AI 답 400편, 덜 짜면 몇인지는 0편 | 600, 16px | 흰 바탕 |
-| 520~584px | 누르고 있으면 나오는 버튼 | 800, 20px | 먹색 바탕에 노란 글자 |
-| 590~634px | 사진으로 재기, AI가 말한 50원만큼 | 700, 17px | 밑줄만 |
+| 62~92px | “얼굴에 바를 만큼 선크림 짜 보세요” | 800, 26px | 튜브 노랑 `#ffd400`에 먹색 `#17140d` |
+| 92~136px | 내 통 고르기 | 700, 16px | 밑줄만 |
+| 136~214px | 줄 그은 50+와 남는 SPF 2~8 | 900, 78px | 먹색 |
+| 213~434px | 튜브 주둥이, 손바닥, 실물 크기 크림과 500원 동전 고리 | 15px | 하늘 `#6fc5f0`, 크림 흰색 |
+| 444~492px | SPF를 적은 AI 답 400편, 덜 짜면 몇인지는 0편 | 600, 16px | 흰 바탕 |
+| 498~562px | 누르고 있으면 나오는 버튼 | 800, 20px | 먹색 바탕에 노란 글자 |
+| 568~612px | 사진으로 재기, AI가 말한 50원만큼 | 700, 17px | 밑줄만 |
+| 616~664px | AI 답, 쓰던 통, 제품, 질문, 계산법으로 바로 가기 | 700, 15px | 하늘 |
 
 ```css
 /* src/app/phone.css에서. --mm은 이 화면에서 1mm인 픽셀 수 */
-.squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 84px); }
+.squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 100px); }
 .num { font-size: clamp(62px, 20vw, 96px); font-weight: 900; letter-spacing: -0.06em; }
 .ring { width: calc(var(--mm) * 26.5); height: calc(var(--mm) * 26.5); border: 2.5px dashed var(--ink); border-radius: 50%; }
 .press { width: 100%; min-height: 64px; border-radius: 32px; font-size: 20px; touch-action: none; }
 ```
 
-- 휴대폰 첫 화면의 배치는 `src/app/phone.css`, 700px과 900px부터의 배치는 `src/app/wide.css`(튜브가 누워 오른쪽 손바닥으로 짬), 함께 쓰는 것은 `globals.css`에 있습니다. 셋 다 첫 HTML의 `<style>`에 담겨 나갑니다.
+- 휴대폰 첫 화면의 배치는 `src/app/phone.css`, 700px과 900px부터, 그리고 가로로 돌린 휴대폰의 배치는 `src/app/wide.css`(튜브가 누워 오른쪽 손바닥으로 짬), 함께 쓰는 것은 `globals.css`에 있습니다. 셋 다 첫 HTML의 `<style>`에 담겨 나갑니다.
+
+글꼴은 `public/fonts/fonts.css`가 네 벌로 나눠 부릅니다: 영어와 숫자(27KB), 화면에 쓰는 한글 1,200여 자(154KB), 흔한 한글의 나머지(184KB), 드문 한글(983KB). 뒤의 둘은 그 글자가 나올 때만 받습니다. 나누기 전에는 처음에 2.4MB를 받았습니다.
 
 다섯 화면 모두 밀지 않고 통을 고르고 짤 수 있습니다. 누르는 곳은 높이 44px 이상(글 속 링크 제외), 짜는 버튼은 64px입니다. 대비는 노랑 12.8:1, 하늘 9.6:1, 흰색 18.4:1입니다. 그린 크림의 지름을 픽셀로 재서 적힌 mm와 1mm 안에서 맞는 것도 확인했습니다. 모두 Chromium의 휴대폰 화면 모드에서 잰 값입니다.
 
@@ -41,11 +44,11 @@ README에서 줄인 자세한 내용입니다.
 | 동전이나 카드를 대서 실물 크기 맞추기 | `/` 둘째 화면의 ‘동전이나 카드로 맞추기’ | `src/app/Scale.tsx`, `src/lib/screen.ts` |
 | AI 답에서 빠진 것을 골라내 보기 | `/#ai` | `src/app/Dots.tsx`, `src/lib/read.ts`, `count.ts` |
 | 쓰던 통으로 한 번에 바른 g 거꾸로 재기 | `/#tube` | `src/app/Bottle.tsx` |
-| 이번 주 AI가 권한 제품 모두, 지난주에 없던 것 먼저 | `/p` | `src/app/p/page.tsx`, `Products.tsx` |
+| 이번 주 AI가 권한 제품 모두, 지난주에 없던 것 먼저 | `/p` | `src/app/p/page.tsx`, `Products.tsx`, 이름으로 찾기는 `Find.tsx` |
 | 제품마다 (이번 주 149개) | `/p/{제품}` | `src/app/p/[slug]/page.tsx` |
 | 바를 양을 말한 AI 문장 모두 | `/ai` | `src/app/ai/page.tsx`, `Quotes.tsx` |
 | 질문마다 (8개) | `/q/{질문}` | `src/app/q/[slug]/page.tsx` |
 | 내 양을 보내고, 받은 사람은 그 크기 위에 자기 것을 짜서 답장하기 | `/s/10` | `src/app/s/[mm]/page.tsx` |
 | 양을 SPF로 바꾸기 | 전체 | `src/lib/dose.ts` ([세고 계산하는 법](docs/how.md)) |
 
-통, 7일 기록, 화면 배율은 브라우저에만 저장합니다. 달력 파일을 받을 때만 통 이름과 날짜를 주소에 담아 보내고, 서버에 저장하지 않습니다.
+통, 7일 기록, 화면 배율은 브라우저에만 저장하고, ‘이 기기의 기록 지우기’로 통과 기록을 지웁니다. 달력 파일을 받을 때만 통 이름과 날짜를 주소에 담아 보내고, 서버에 저장하지 않습니다.

@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Links } from "./Links";
 import { productLink } from "@/lib/questions";
 import { COIN_MM, fullGram, mmOf, partOf, spfLabel, spfLeft, timesOf } from "@/lib/dose";
 import { Cream } from "./Cream";
 import { Photo } from "./Photo";
 import { ANY, type Item, Pick, Plan } from "./Plan";
 import { useScale } from "./Scale";
-import { type Mine, type Tube, dayText, daysBetween, today, useSaved } from "./store";
+import { type Mine, type Tube, dayText, daysBetween, pastText, today, useSaved } from "./store";
 
 const MAX = 1.6; // 동전 넓이의 1.6배까지 짜진다
 const HAND = 0.13; // 누르는 동안 1초에 나오는 양(동전 넓이의 몇 배)
@@ -16,7 +17,7 @@ const AUTO = 0.4; // '마저 짜기'의 빠르기
 const SHOW = [900, 1700, 1500, 350]; // 처음 온 사람에게 한 번 보여 주기(ms): 1cm로 기다림, 동전까지 짜기, 멈춤, 1cm로 돌아가기
 const USUAL = 10; // 짜기 전에 보여 주는 크기(mm). 한국 환자 조사에서 가장 많이 고른 1cm
 
-type Props = { title: ReactNode; intro?: ReactNode; item?: Item; received?: number; items?: Item[]; week?: string; coin?: { name: string; mm: number } };
+type Props = { title: ReactNode; intro?: ReactNode; item?: Item; received?: number; items?: Item[]; week?: string; coin?: { name: string; mm: number; from: string; href: string } }; // from = 그렇게 말한 AI와 주
 
 export function Squeeze({ title, intro, item, received, items = [], week = "이번 주", coin }: Props) {
   const [pick, setPick] = useState<Item>(item ?? ANY);
@@ -97,7 +98,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
     if (!running) return;
     // 적는 mm와 계산하는 크기를 같게 해, 화면과 보낸 글의 SPF가 어긋나지 않게 한다
     if (mode === "hold") now.current = partOf(Math.round(mmOf(now.current)));
-    if (mode === "auto") navigator.vibrate?.(30);
+    if (mode === "auto") (now.current = goal.current), navigator.vibrate?.(30); // 도중에 누르면 끝까지 건너뛴다
     // 저절로 짠 것은 내 양이 아니므로 직접 짠 것만 남긴다
     else if (mmOf(now.current) >= LEAST) saveLog([...before, { mm: Math.round(mmOf(now.current)), date: today() }].slice(-7));
     setPart(now.current);
@@ -144,9 +145,10 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
   const enough = part >= 0.95;
   const mine = log?.at(-1)?.date === today() ? log.at(-1)!.mm : 0; // 오늘 직접 짠 크기. 저절로 채운 것은 남기지 않는다
   const small = mm < LEAST;
+  const nth = filled && mine ? Math.min(timesOf(mine), Math.ceil(part / partOf(mine))) : 0; // 채우는 동안 내 크기로 몇 번째인지
   const last = before.at(-1), grew = last ? mm - last.mm : 0;
   const result = told
-    ? `AI가 말한 ${coin!.name}은 지름 ${coin!.mm}mm입니다. 500원 동전 넓이의 ${Math.round(partOf(coin!.mm) * 100)}%라 통에 적힌 SPF보다 낮습니다.`
+    ? <>AI가 말한 {coin!.name}은 지름 {coin!.mm}mm, 500원 동전 넓이의 {Math.round(partOf(coin!.mm) * 100)}%입니다. <a href={coin!.href} target="_blank" rel="noreferrer">{coin!.from} 답</a></>
     : small
     ? `아직 ${mm}mm입니다. 평소만큼 나올 때까지 누르고 계세요.`
     : filled
@@ -155,7 +157,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
       ? `받은 ${received}mm는 SPF ${spfLeft(spf, partOf(received))}, 나는 ${mm}mm로 ${range}입니다. ${enough ? `통에 적힌 ${label}만큼 짰습니다.` : partOf(received) >= 0.95 ? "나만 덜 짰습니다." : `통에는 둘 다 ${label}입니다.`}`
     : enough
       ? `지름 ${mm}mm. 이만큼 발라야 통에 적힌 SPF ${label}입니다.`
-      : `지름 ${mm}mm(${last && grew ? `${dayText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
+      : `지름 ${mm}mm(${last && grew ? `${pastText(last.date)}보다 ${Math.abs(grew)}mm ${grew > 0 ? "큼" : "작음"}` : `${(fullGram("여성") * partOf(mm)).toFixed(2)}g`}). ${timesOf(mm)}번 짜야 통에 적힌 SPF입니다.`;
 
   return (
     <>
@@ -166,7 +168,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
           {!part && items.length ? (
             <Pick items={items} pick={pick} setPick={setPick} none={`AI가 권한 ${items.length}개에서 내 통 고르기`} />
           ) : (
-            <small>{part ? (told ? `AI가 말한 ${coin!.name}만큼이면 (통에는 ${label})` : `내가 짠 만큼 어림하면 (통에는 ${label})`) : item ? `${item.name}${item.spf ? "" : ", 답에 SPF가 없어 50으로 셈"}` : "통에 적힌 SPF는 짜는 만큼 바뀝니다"}</small>
+            <small>{part ? (told ? `AI가 말한 ${coin!.name}만큼이면 (통에는 ${label})` : filled ? "500원 동전만큼이면" : `내가 짠 만큼 어림하면 (통에는 ${label})`) : item ? `${item.name}${item.spf ? "" : ", 답에 SPF가 없어 50으로 셈"}` : "통에 적힌 SPF는 짜는 만큼 바뀝니다"}</small>
           )}
           <span className={range.length > 4 ? "num long" : "num"}>
             <i>{range !== label && <s aria-label={`통에는 ${label}`}>{label}</s>}SPF</i> {range}
@@ -181,12 +183,13 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
         <i className="ring on" />
         <Cream mm={shown} scale={scale} />
         {partOf(shown) < 0.45 && <span className="ringname">500원 동전</span>}
+        {nth > 0 && <span className="full" aria-hidden="true">{nth}번째</span>}
         {!part && demo >= COIN_MM * 0.97 && <span className="full">500원어치</span>}
-        {!part && !demo && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반은 1cm"}</span>}
+        {!part && !demo && <span className="ringname usual">{received ? `받은 ${received}mm` : log?.length ? `지난번 ${log.at(-1)!.mm}mm` : "절반이 짠 1cm"}</span>}
       </div>
       <div className="hands">
         <p className="said" role="status">
-          {sent && mode === "done" ? sent : mode === "done" ? <>{result}{!small && !told && !received && mine > 0 && <> {filled ? `기록은 ${mine}mm입니다.` : "오늘 크기를 기록했습니다."} {tube ? <a href="#week">7일 기록 보기</a> : <a href="#alarm">내일 아침 알림 받기</a>}</>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
+          {sent && mode === "done" ? sent : mode === "done" ? <><span className="sr">SPF {range}. </span>{result}{filled && mine > 0 && ` 기록은 ${mine}mm입니다.`}{!small && !told && !filled && !received && mine > 0 && <> 기록했습니다. {tube ? <a href="#week">7일 기록 보기</a> : <a href="#alarm">내일 아침 알림 받기</a>}</>}</> : running ? "" : received ? `실선 고리가 받은 ${received}mm입니다. 내 것도 평소만큼 짜 보세요.` : <Before mine={log?.at(-1)} intro={intro} pick={pick} week={week} />}
         </p>
         <button
           type="button"
@@ -214,7 +217,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
             }
           }}
         >
-          {running ? "평소만큼 나왔으면 떼세요" : part >= MAX ? "다 짰습니다" : part && !told && !filled ? "누르면 더 나옵니다" : "누르고 있으면 나옵니다"}
+          {mode === "auto" ? `${told ? coin!.name : "500원"}만큼 짜는 중` : mode === "hold" ? "평소만큼 나왔으면 떼세요" : part >= MAX ? "다 짰습니다" : part && !told && !filled ? "누르면 더 나옵니다" : "누르고 있으면 나옵니다"}
         </button>
         <div className="next">
           {mode === "done" ? (
@@ -246,6 +249,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
         </div>
       </div>
     </section>
+    <Links className="jump" />
     <Plan items={items} week={week} pick={pick} setPick={setPick} />
     </>
   );
@@ -272,7 +276,7 @@ function Before({ mine, intro, pick, week }: { mine?: Mine; intro?: ReactNode; p
     );
   }
   if (mine?.date === today()) return <>오늘은 지름 {mine.mm}mm를 짰습니다. 다시 짜면 오늘 기록이 바뀝니다.</>;
-  if (mine) return <>{`${dayText(mine.date)}에는 지름 ${mine.mm}mm를 짰습니다. 오늘 아침에는 얼마나 짰나요?`}</>;
+  if (mine) return <>{`${pastText(mine.date)}${pastText(mine.date) === "어제" ? "" : "에"}는 지름 ${mine.mm}mm를 짰습니다. 오늘 아침에는 얼마나 짰나요?`}</>;
   return <>{intro ?? "선크림은 짠 만큼만 SPF입니다. 거울 앞에서 하던 대로 짜 보세요."}</>;
 }
 

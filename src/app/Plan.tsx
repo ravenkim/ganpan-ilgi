@@ -2,19 +2,19 @@
 // 짠 다음에 할 일: 지금처럼 몇 번 짜야 동전만큼인지, 내 통은 언제 비는지, 내일 아침 알림.
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { daysOf, fullGram, partOf, timesOf } from "@/lib/dose";
+import { daysOf, fullGram, partOf, spfLeft, timesOf } from "@/lib/dose";
 import { productLink } from "@/lib/questions";
 import { Cream } from "./Cream";
 import { DAYS } from "./Mornings";
 import { Calibrate, useScale } from "./Scale";
-import { type Mine, type Tube, dayText, openCalendar, today, useSaved } from "./store";
+import { type Mine, type Tube, dayText, openCalendar, pastText, today, useSaved } from "./store";
 
 /** 이번 주 AI 답에서 읽은 제품. told = 나온 답, dosed = 그중 바를 양을 말한 답, before = 지난주에 나온 답 */
 export type Item = { slug?: string; name: string; ml: number; spf: number | null; guess?: boolean; told?: number; dosed?: number; before?: number | null };
 export const ANY: Item = { name: "내 선크림", ml: 50, spf: 50 };
 
 export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week: string; pick: Item; setPick: (item: Item) => void }) {
-  const [log] = useSaved<Mine[]>("log");
+  const [log, saveLog] = useSaved<Mine[]>("log");
   const [tube, saveTube] = useSaved<Tube>("tube");
   const [scale, , fitted] = useScale();
   const [time, setTime] = useState("07:30");
@@ -94,9 +94,30 @@ export function Plan({ items = [], week, pick, setPick }: { items?: Item[]; week
               </li>
             ))}
           </ol>
+          {log && log.length > 1 && <Change log={log} spf={pick.spf ?? 50} />}
           <p>{log ? "점선은 500원 동전입니다. 내일 아침에 짜면 옆 고리에 나란히 놓입니다." : "오늘 짠 크기는 첫 고리에 남고, 내일 다시 열면 손바닥에 먼저 나와 오늘 것과 견줘 볼 수 있습니다. 점선은 500원 동전입니다."} 하루에 하나씩, 이 기기에만 저장합니다.</p>
+          {(log || tube) && (
+            <button type="button" className="text" onClick={() => confirm("이 기기에 남긴 크기 기록과 통을 모두 지울까요? 되돌릴 수 없습니다.") && (saveLog(null), saveTube(null), setNote(""), setPick(ANY))}>
+              이 기기의 기록 지우기
+            </button>
+          )}
       </div>
     </section>
+  );
+}
+
+/** 이틀부터 첫날과 마지막 날을 견주고, 7일을 채우면 다음 할 일을 적는다 */
+function Change({ log, spf }: { log: Mine[]; spf: number }) {
+  const first = log[0], end = log.at(-1)!, grew = end.mm - first.mm;
+  const when = end.date === today() ? "오늘" : pastText(end.date);
+  return (
+    <p className="answer">
+      첫날 SPF {spfLeft(spf, partOf(first.mm))}, {when} SPF {spfLeft(spf, partOf(end.mm))}
+      <small>
+        {dayText(first.date)} {first.mm}mm에서 {when} {end.mm}mm로 {grew > 0 ? "늘었습니다" : grew < 0 ? "줄었습니다" : "그대로입니다"}. {partOf(end.mm) >= 0.95 ? "이제 통에 적힌 만큼 짭니다." : `${timesOf(end.mm)}번 짜야 500원어치입니다.`}
+        {log.length >= DAYS && <> 7일을 다 쟀습니다. 더 재면 오래된 날부터 지워집니다. <a href="#alarm">아침 알림 7일 더 받기</a></>}
+      </small>
+    </p>
   );
 }
 

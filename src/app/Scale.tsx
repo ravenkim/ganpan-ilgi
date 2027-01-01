@@ -15,6 +15,13 @@ export function useScale() {
   return [saved && saved > 2 && saved < 12 ? saved : first, save, !!saved] as const;
 }
 
+/** 대화창 오른쪽 위의 닫기. 자바스크립트 없이 브라우저가 닫는다 */
+export const Close = () => (
+  <form method="dialog" className="close">
+    <button>닫기</button>
+  </form>
+);
+
 export function Calibrate({ children }: { children: ReactNode }) {
   const [scale, save] = useScale();
   const id = useId();
@@ -26,6 +33,7 @@ export function Calibrate({ children }: { children: ReactNode }) {
       </button>
       <dialog ref={box} aria-labelledby={id} onClick={(e) => e.target === box.current && box.current.close()}>
         <div>
+          <Close />
           <h2 id={id}>동전이나 카드를 화면에 대세요</h2>
           <p>노란 원은 500원 동전, 하늘색 띠의 폭은 신용카드의 짧은 변입니다. 하나만 있으면 됩니다.</p>
           <div className="fit">

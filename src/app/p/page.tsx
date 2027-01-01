@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CATEGORY_LINK } from "@/lib/questions";
 import { dayOf, nextWeek, tryWeek, weekLabel } from "@/lib/week";
-import { Empty, Failed } from "@/app/Notice";
+import { Find } from "@/app/Find";
+import { Empty, Failed, Source } from "@/app/Notice";
 import { Products } from "@/app/Products";
 
 export const revalidate = 3600;
@@ -28,11 +28,10 @@ export default async function ProductsPage() {
       ) : (
         <>
           <p className="lead">
-            {weekLabel(data.week)}에 잰 AI 답에 나온 제품이고, 순위가 아니라 가나다순입니다. 날수는 하루 한 번 얼굴에만 정량을 바를 때입니다. 다음 측정은 {dayOf(nextWeek(data.week))} 일요일입니다. 출처:{" "}
-            <a href={CATEGORY_LINK} target="_blank" rel="noreferrer">
-              GenRank.com 선케어
-            </a>
+            순위가 아니라 가나다순입니다. 날수는 하루 한 번 얼굴에 정량을 바를 때입니다.
           </p>
+          <Source when={`${weekLabel(data.week)}에 잰 답. 다음 측정은 ${dayOf(nextWeek(data.week))} 일요일`} />
+          <Find>
           {fresh.length > 0 && (
             <>
               <h2>지난주에는 없던 {fresh.length}개</h2>
@@ -41,6 +40,7 @@ export default async function ProductsPage() {
             </>
           )}
           <Products list={rest} />
+          </Find>
         </>
       )}
       <Link className="main" href="/" prefetch={false}>

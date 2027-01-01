@@ -1,13 +1,15 @@
 "use client";
 // 손바닥에 짠 진짜 크림을 사진으로 재기. 같이 찍힌 500원 동전이 자가 되므로 화면 크기와 상관없다. 사진은 이 기기를 떠나지 않는다.
 // ponytail: 두 원은 손으로 맞춘다. 크림과 동전을 알아서 찾게 하려면 사진 빛에 따라 틀리지 않는지부터 재야 한다.
-import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { COIN_MM, partOf, spfLeft } from "@/lib/dose";
 import { Cream } from "./Cream";
+import { Close } from "./Scale";
 
 type Circle = { x: number; y: number; d: number }; // 사진 폭을 1로 본 가운데 자리와 지름
 const START = { coin: { x: 0.3, y: 0.62, d: 0.3 }, cream: { x: 0.7, y: 0.38, d: 0.16 } };
 const SAMPLE = { coin: { x: 0.36, y: 0.66, d: 0.36 }, cream: { x: 0.66, y: 0.34, mm: 12 } }; // '그림으로 해 보기'
+const in01 = (n: number) => Math.min(1, Math.max(0, n));
 const NAMES = { coin: "동전", cream: "크림" };
 
 export function Photo({ spf, onDone }: { spf: number; onDone: (mm: number) => void }) {
@@ -18,20 +20,28 @@ export function Photo({ spf, onDone }: { spf: number; onDone: (mm: number) => vo
   const [src, setSrc] = useState(""); // 사진 주소. "sample"이면 그림
   const [bad, setBad] = useState(false);
   const [at, setAt] = useState<Record<keyof typeof START, Circle>>(START);
+  const [ratio, setRatio] = useState(1); // 사진의 가로÷세로. 자르지 않아야 가장자리에 놓인 동전도 보인다
   const [width, setWidth] = useState(0);
   useEffect(() => () => URL.revokeObjectURL(src), [src]);
   useEffect(() => setWidth(stage.current?.clientWidth ?? 0), [src]);
 
   const mm = Math.min(34, Math.max(2, Math.round((COIN_MM * at.cream.d) / at.coin.d)));
-  const open = (next: string) => (setBad(false), setAt(START), setSrc(next));
+  const open = (next: string) => (setBad(false), setAt(START), setRatio(1), setSrc(next));
   const set = (key: keyof typeof START, part: Partial<Circle>) => setAt((v) => ({ ...v, [key]: { ...v[key], ...part } }));
   const drag = (key: keyof typeof START) => (e: PointerEvent) => {
     const dx = e.clientX - from.current[0], dy = e.clientY - from.current[1]; // movementX는 기기마다 단위가 다르다
     from.current = [e.clientX, e.clientY];
     if (e.type === "pointerdown") return e.currentTarget.setPointerCapture(e.pointerId);
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const r = stage.current!.getBoundingClientRect(), in01 = (n: number) => Math.min(1, Math.max(0, n));
+    const r = stage.current!.getBoundingClientRect();
     setAt((v) => ({ ...v, [key]: { ...v[key], x: in01(v[key].x + dx / r.width), y: in01(v[key].y + dy / r.height) } }));
+  };
+
+  const nudge = (key: keyof typeof START) => (e: KeyboardEvent) => {
+    const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] ?? [0, 0];
+    if (!dx && !dy) return;
+    e.preventDefault();
+    setAt((v) => ({ ...v, [key]: { ...v[key], x: in01(v[key].x + dx / 100), y: in01(v[key].y + dy / 100) } }));
   };
 
   return (
@@ -41,10 +51,11 @@ export function Photo({ spf, onDone }: { spf: number; onDone: (mm: number) => vo
       </button>
       <dialog ref={box} aria-labelledby={id} onClick={(e) => e.target === box.current && box.current.close()}>
         <div>
+          <Close />
           <h2 id={id}>{src ? "두 원을 동전과 크림에 맞추세요" : "손바닥에 짠 진짜 크림을 잽니다"}</h2>
           {src ? (
             <>
-              <div className="photo" ref={stage}>
+              <div className="photo" ref={stage} style={{ "--ratio": ratio } as React.CSSProperties}>
                 {src === "sample" ? (
                   <>
                     <img src="/art/hand.webp" alt="" />
@@ -54,10 +65,10 @@ export function Photo({ spf, onDone }: { spf: number; onDone: (mm: number) => vo
                     </span>
                   </>
                 ) : (
-                  <img src={src} alt="내가 찍은 크림과 동전" onError={() => (setSrc(""), setBad(true))} />
+                  <img src={src} alt="내가 찍은 크림과 동전" onLoad={(e) => setRatio(e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)} onError={() => (setSrc(""), setBad(true))} />
                 )}
                 {(["coin", "cream"] as const).map((key) => (
-                  <i key={key} className={key} onPointerDown={drag(key)} onPointerMove={drag(key)} style={{ left: `${at[key].x * 100}%`, top: `${at[key].y * 100}%`, width: `${at[key].d * 100}%` }} />
+                  <i key={key} className={key} tabIndex={0} role="group" aria-label={`${NAMES[key]}에 맞추는 원. 화살표 키로 옮깁니다`} onKeyDown={nudge(key)} onPointerDown={drag(key)} onPointerMove={drag(key)} style={{ left: `${at[key].x * 100}%`, top: `${at[key].y * 100}%`, width: `${at[key].d * 100}%` }} />
                 ))}
               </div>
               {(["coin", "cream"] as const).map((key) => (

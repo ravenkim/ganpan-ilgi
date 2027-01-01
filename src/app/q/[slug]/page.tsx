@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { countAll } from "@/lib/count";
 import { QUESTIONS, questionLink } from "@/lib/questions";
 import { tryWeek, weekLabel } from "@/lib/week";
-import { Empty, Failed } from "@/app/Notice";
+import { Empty, Failed, Source } from "@/app/Notice";
 import { Products } from "@/app/Products";
 
 export const dynamic = "force-dynamic";
@@ -40,10 +40,7 @@ export default async function QuestionPage({ params }: Props) {
         ) : data ? (
           <>
             <p className="lead">
-              {weekLabel(data.week)}, 같은 질문에 AI가 준 답 {said.length}편입니다. 얼굴에 바를 양을 말한 답은 {said.filter((s) => s.dose).length}편입니다. 출처:{" "}
-              <a href={questionLink(q.slug)} target="_blank" rel="noreferrer">
-                GenRank.com 답 원문
-              </a>
+              같은 질문에 AI가 준 답 {said.length}편 가운데 얼굴에 바를 양을 말한 답은 {said.filter((s) => s.dose).length}편입니다.
             </p>
             <table>
               <thead>
@@ -63,6 +60,7 @@ export default async function QuestionPage({ params }: Props) {
                 ))}
               </tbody>
             </table>
+            <Source href={questionLink(q.slug)} when={`${weekLabel(data.week)}에 잰 이 질문의 답 원문`} />
           </>
         ) : (
           <Failed why={why} />

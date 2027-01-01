@@ -15,18 +15,19 @@ const read = (key: string) => {
   return kept.get(key)!;
 };
 
-export function useSaved<T>(key: string): [T | null, (value: T) => void] {
+export function useSaved<T>(key: string): [T | null, (value: T | null) => void] {
   const raw = useSyncExternalStore(
     (f) => (listeners.add(f), () => listeners.delete(f)),
     () => read(key),
     () => null,
   );
   const save = useCallback(
-    (value: T) => {
-      const text = JSON.stringify(value);
+    (value: T | null) => {
+      const text = value === null ? null : JSON.stringify(value);
       kept.set(key, text);
       try {
-        localStorage.setItem(key, text);
+        if (text === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, text);
       } catch {}
       listeners.forEach((f) => f());
     },
@@ -57,4 +58,6 @@ export const today = (plus = 0) => {
 };
 /** '3월 2일'. now에서 열 달 넘게 떨어져 있으면 '2028년 3월 2일' */
 export const dayText = (date: string, now = date) => `${Math.abs(daysBetween(now, date)) < 300 ? "" : `${date.slice(0, 4)}년\u00a0`}${Number(date.slice(5, 7))}월\u00a0${Number(date.slice(8, 10))}일`;
+/** 지난 기록을 부르는 말: 하루 전이면 '어제', 아니면 날짜 */
+export const pastText = (date: string) => (daysBetween(date, today()) === 1 ? "어제" : dayText(date));
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);

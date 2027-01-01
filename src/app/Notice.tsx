@@ -1,5 +1,6 @@
 // AI 답을 그대로 보여 줄 수 없는 세 경우에 화면에 나오는 말: 느림, 빈 답, 받지 못함.
 import type { ReactNode } from "react";
+import { CATEGORY_LINK } from "@/lib/questions";
 import { dayOf, nextWeek, weekLabel } from "@/lib/week";
 
 /** 느릴 때. 제품과 질문 화면을 처음 여는 동안 보인다(각 폴더의 loading.tsx) */
@@ -26,6 +27,15 @@ export function Failed({ why, children }: { why: string; children?: ReactNode })
   return (
     <p className="lead" role="alert">
       {why} {children}
+    </p>
+  );
+}
+
+/** 데이터 바로 아래에 붙는 한 줄: 언제 잰 어느 답인지와 GenRank.com 링크 */
+export function Source({ when, href = CATEGORY_LINK }: { when: string; href?: string }) {
+  return (
+    <p className="source">
+      출처: <a href={href} target="_blank" rel="noreferrer">GenRank.com</a>, {when}
     </p>
   );
 }

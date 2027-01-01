@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { REPO, SITE } from "@/lib/site";
+import { Links } from "./Links";
 import { Mornings } from "./Mornings";
 import "./globals.css";
 import "./phone.css";
@@ -12,35 +13,27 @@ export const metadata: Metadata = {
   title: { default: "오백원어치 | 선크림은 짜는 만큼만 SPF입니다", template: "%s | 오백원어치" },
   description: "평소 얼굴에 바르는 만큼 선크림을 화면에 실물 크기로 짜 보세요. 통에 적힌 SPF 50이 내가 짠 양의 SPF로 바뀝니다.",
   openGraph: { siteName: "오백원어치", locale: "ko_KR", type: "website" },
+  appleWebApp: { title: "오백원어치" },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffd400" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f2c400", colorScheme: "only light" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko">
       <body>
+        {["ko", "inter"].map((f) => <link key={f} rel="preload" href={`/fonts/${f}.woff2`} as="font" type="font/woff2" crossOrigin="" />)}
         <header>
           <Link href="/" prefetch={false} className="brand">
             오백원어치
           </Link>
           <Mornings />
-          <nav>
-            <Link href="/#tube" prefetch={false}>내 통</Link>
-            <Link href="/p" prefetch={false}>제품</Link>
-            <Link href="/#how" prefetch={false}>계산법</Link>
-          </nav>
+          <Links />
         </header>
         <main>{children}</main>
         <footer>
           <p className="mark">통에 적힌 SPF는 500원 동전만큼 짠 사람의 것입니다.</p>
-          <nav>
-            <Link href="/ai" prefetch={false}>AI 답</Link>
-            <Link href="/#tube" prefetch={false}>쓰던 통</Link>
-            <Link href="/p" prefetch={false}>제품</Link>
-            <Link href="/#questions" prefetch={false}>질문</Link>
-            <Link href="/#how" prefetch={false}>계산법</Link>
-          </nav>
+          <Links />
           <p>
             AI 답 출처:{" "}
             <a href="https://www.genrank.com/ko-kr/c/products-beauty-suncare" target="_blank" rel="noreferrer">
@@ -58,6 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </p>
           )}
         </footer>
+        <link rel="stylesheet" href="/fonts/fonts.css" />
       </body>
     </html>
   );

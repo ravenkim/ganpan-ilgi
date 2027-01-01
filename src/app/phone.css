@@ -6,8 +6,8 @@
 .mornings i:has(b) { border-style: solid; }
 .mornings b { aspect-ratio: 1; border-radius: 50%; background: var(--white); }
 
-.squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 84px); background: var(--sky); overflow: hidden; }
-.body { background: var(--yellow); padding: 16px var(--m) 0; position: relative; z-index: 2; }
+.squeeze { display: grid; grid-template-rows: auto auto minmax(calc(var(--mm) * 27 + 10px), 1fr) auto; min-height: calc(100svh - 100px); background: var(--sky); overflow: hidden; }
+.body { background: var(--yellow); padding: 10px var(--m) 0; position: relative; z-index: 2; }
 .body h1 { font-size: clamp(21px, 6.6vw, 40px); }
 .label { display: grid; }
 .label small { font-size: var(--small); font-weight: 700; min-height: 44px; align-content: center; }
@@ -40,12 +40,13 @@
 .show .ringname { opacity: 1; }
 .show:has(.full) .stream { opacity: 0; }
 .full { z-index: 2; font-size: max(17px, calc(var(--mm) * 3.6)); font-weight: 900; letter-spacing: -0.03em; white-space: nowrap; }
-.ringname.usual { margin-top: calc(var(--mm) * -13.25 + 31px); }
+.ringname.usual { margin-top: calc(var(--mm) * -13.25 + 35px); }
+.squeeze:is(.auto, .done) .full { font-size: max(20px, calc(var(--mm) * 4.4)); }
 .stream { width: calc(var(--mm) * 3.6); height: calc(var(--cy) - var(--neck) + 4px); top: calc(var(--neck) - 4px) !important; transform: translate(-50%, 0) !important; background: #fffdf9; border-radius: 0 0 99px 99px; opacity: 0; z-index: 1; }
 .hold .stream, .auto .stream { opacity: 1; }
 .cream { display: block; }
 .hands { position: relative; z-index: 2; background: var(--white); padding: 10px var(--m) 4px; display: grid; gap: 6px; }
-.said { text-wrap: pretty; min-height: 3em; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.said { text-wrap: pretty; min-height: 3em; font-size: clamp(15px, 4.1vw, 16px); line-height: 1.5; font-weight: 600; }
 .said small { display: block; font-size: var(--small); font-weight: 500; }
 .said button { position: relative; font-weight: 800; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 2px; min-height: 0; }
 .said button::after { content: ""; position: absolute; inset: -11px -8px; } /* 문장 속 단추도 엄지로 눌린다 */
@@ -53,6 +54,7 @@
 .hold .press { background: #000; transform: scale(0.98); }
 .next { display: flex; justify-content: space-between; min-height: 44px; }
 
+@media (max-width: 340px) { .said { letter-spacing: -0.02em; } }
 /* 주소창이 있는 아이폰 SE처럼 낮은 화면에서도 버튼까지 한눈에 */
 @media (max-height: 600px) and (max-width: 899px) {
   :root { --neck: 48px; }
