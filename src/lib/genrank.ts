@@ -30,12 +30,18 @@ type Entry = { week: string; savedAt: number; body: unknown };
 const memory = new Map<string, Entry>();
 const inflight = new Map<string, Promise<unknown>>();
 const limiter = new Limiter(30); // 공모전 키의 분당 한도. 응답 헤더가 다르게 말하면 그 값으로 바뀐다
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
 const RUNS = /^\/runs\?/;
 
 const file = (key: string) => join(CACHE_DIR, `${createHash("sha1").update(key).digest("hex")}.json`);
 
 async function request(key: string, week: string): Promise<unknown> {
-  const wait = limiter.take(Date.now());
+  let wait = limiter.take(Date.now());
+  // 배포할 때는 기다리는 사람이 없으니, 일요일의 분당 10건에 걸리면 1분 쉬고 마저 받는다
+  while (BUILDING && wait > 0 && wait <= 60_000) {
+    await new Promise((done) => setTimeout(done, wait));
+    wait = limiter.take(Date.now());
+  }
   if (wait > 0) throw new GenRankError(wait > 3_600_000 ? "quota" : "rate", Math.ceil(wait / 1000));
   let res: Response;
   try {
