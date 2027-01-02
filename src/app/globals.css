@@ -133,9 +133,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 .zero { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; visibility: hidden; opacity: 0; font-weight: 700; }
 .zero b { font-size: clamp(64px, 20vw, 120px); font-weight: 900; line-height: 1; letter-spacing: -0.05em; color: var(--yellow); }
 .sift:has(input[value="2"]:checked) .zero { visibility: visible; opacity: 1; transition: opacity 0.4s 0.8s; }
-.ais { width: 100%; max-width: 640px; margin-top: 24px; display: grid; gap: 8px; }
-.ais td, .ais th:not(:first-child) { text-align: right; padding-right: 0; white-space: nowrap; }
-.ais td:last-child { color: var(--yellow); font-weight: 800; }
+.said-faces { display: grid; gap: 16px; margin-top: 32px; scroll-margin-top: 24px; }
+.faces { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+.faces li { display: grid; align-content: start; line-height: 1.35; }
+.faces figure { position: relative; margin: 0 0 10px; aspect-ratio: 1; background: var(--sky); overflow: hidden; }
+.faces figure > * { position: absolute; left: 12%; bottom: 0; width: 76%; height: auto; }
+.faces path { fill: #fffcf6; fill-opacity: 0.82; filter: blur(3.5px); }
+.faces strong { font-size: 24px; font-weight: 900; letter-spacing: -0.03em; color: var(--yellow); }
+.faces :is(span, a) { font-size: var(--small); }
+.faces a { justify-self: start; padding: 8px 0; }
 .quotes { margin-top: 32px; }
 .count .quotes { margin-top: 0; gap: 12px; }
 .sizes { display: flex; flex-wrap: wrap; gap: 4px 20px; }

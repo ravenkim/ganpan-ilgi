@@ -48,8 +48,8 @@
   .count { grid-template-columns: 1.15fr 1fr; gap: 28px 64px; align-items: end; }
   .count h2 { grid-column: 1 / -1; }
   #ai { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; align-items: start; }
-  #ai > .count, #ai > .quotes:last-child { grid-column: 1 / -1; }
-  .ais { margin-top: 32px; }
+  #ai > :is(.count, .said-faces, .quotes:last-child) { grid-column: 1 / -1; }
+  .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
   .quotes:last-child ul, .ask .quotes ul { grid-template-columns: 1fr 1fr; gap: 36px 64px; }
   .bottle { grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
   .found { padding: 36px; grid-template-columns: auto 1fr; gap: 16px 36px; }

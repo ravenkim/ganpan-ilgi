@@ -50,6 +50,7 @@
 .squeeze:is(.idle, .rub) .shoulder { overflow: hidden; }
 .squeeze:is(.idle, .rub) .num { font-size: clamp(46px, 15vw, 72px); padding-bottom: 8px; }
 .squeeze.rub .label small { min-height: 30px; }
+.who { display: block; font-size: 22px; line-height: 1.3; font-weight: 900; letter-spacing: -0.03em; }
 .palm > .face { top: auto; bottom: 0; height: min(100% - 6px, 92vw * 1.258); aspect-ratio: 620 / 780; transform: translate(-50%, 0); container-type: size; }
 .squeeze.idle .palm > .face { left: 38%; height: min(100% - 6px, 70vw * 1.258); }
 .face > :is(img, video, svg, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

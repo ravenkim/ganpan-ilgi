@@ -69,3 +69,15 @@ export function bareOf(done: Uint8Array) {
   CELLS.forEach((p, i) => (all[p]++, (wet[p] += done[i])));
   return PLACES.filter((_, p) => p && wet[p] < all[p] / 2);
 }
+
+/** 덮인 칸을 가로로 이어 SVG 경로로. 공유 그림과 AI별 얼굴이 쓴다 */
+export function outline(done: Uint8Array) {
+  let d = "";
+  for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++) {
+      const from = c;
+      while (c < COLS && done[r * COLS + c]) c++;
+      if (c > from) d += `M${from * CELL} ${r * CELL}h${(c - from) * CELL}v${CELL + 0.5}h-${(c - from) * CELL}z`;
+    }
+  return d;
+}

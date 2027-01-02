@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { partOf, spfLeft } from "@/lib/dose";
-import { CELL, COLS, H, W, percentOf, spread } from "@/lib/face";
+import { H, W, outline, percentOf, spread } from "@/lib/face";
 
 export const size = { width: 1200, height: 630 };
 const asset = (name: string) => readFile(join(process.cwd(), "src/assets", name));
@@ -10,7 +10,7 @@ const asset = (name: string) => readFile(join(process.cwd(), "src/assets", name)
 /** 공유 그림: 왼쪽은 튜브에 적힌 말, 오른쪽은 짠 만큼만 선크림이 발린 얼굴 */
 export async function creamImage(line: string, mm = 10, spf = 50) {
   const [font, face] = await Promise.all([asset("Pretendard-ExtraBold.otf"), asset("face.jpg")]);
-  const part = partOf(mm), cells = [...spread(part).done].flatMap((on, i) => (on ? `M${(i % COLS) * CELL} ${Math.floor(i / COLS) * CELL}h5.5v5.5h-5.5z` : [])).join("");
+  const part = partOf(mm), cells = outline(spread(part).done);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><filter id="b"><feGaussianBlur stdDeviation="3.5"/></filter><path d="${cells}" fill="#fffcf6" fill-opacity=".8" filter="url(#b)"/></svg>`;
   return new ImageResponse(
     (

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { countAll } from "@/lib/count";
-import { COINS, COIN_MM, FACE_CM2, daysOf, fullGram, partOf, spfLeft } from "@/lib/dose";
+import { COINS, COIN_MM, FACE_CM2, daysOf, fullGram, partOf, partSaid, spfLeft } from "@/lib/dose";
 import { CATEGORY_LINK, QUESTIONS, questionLink } from "@/lib/questions";
 import { SOURCES } from "@/lib/sources";
 import { dayOf, nextWeek, tryWeek, weekLabel } from "@/lib/week";
 import { Bottle } from "./Bottle";
 import { Dots } from "./Dots";
+import { Faces } from "./Faces";
 import { MyDays } from "./MyDays";
 import { Empty, Failed, Source } from "./Notice";
 import { Products } from "./Products";
@@ -24,8 +25,8 @@ export default async function Home() {
   const fresh = data?.products.filter((p) => p.fresh).length;
   const list = data?.products.filter((p) => p.form === "cream").map(({ slug, name, ml, spf, told, dosed, before }) => ({ slug, name, ml: ml ?? 50, guess: !ml, spf, told, dosed, before })) ?? [];
   const now = data?.rows[0];
-  // 이번 주 답이 500원보다 작은 동전을 정량이라고 했으면 첫 화면에서 그만큼 짜 볼 수 있게 한다
-  const low = now?.doses.find((d) => COINS[d.size] < COIN_MM);
+  // AI마다 가장 최근에 말한 크기. 적게 말한 AI부터, 말한 적 없는 AI는 끝에(‘충분히’라고만 가장 많이 한 AI가 맨 끝)
+  const ais = all.ais.map(({ ai, answers, doses, last }) => ({ ai, answers, doses, part: last ? partSaid(last.size) : 0, size: last?.size, week: last?.week, href: last ? questionLink(last.slug) : CATEGORY_LINK })).reverse().sort((a, b) => (a.part || 9) - (b.part || 9));
   const loud = all.ais[0]; // 충분히 바르라고만 가장 많이 말한 AI
 
   return (
@@ -35,7 +36,7 @@ export default async function Home() {
           SPF를 적은 AI 답 {all.spf}편, 덜 짜면 몇인지는 <b>{all.less.length}편</b>
           <small><a href={CATEGORY_LINK} target="_blank" rel="noreferrer">GenRank.com</a>, {dayOf(all.to)} 주까지 {all.weeks}주</small>
         </>
-      )} items={list} week={now && `${dayOf(now.week)} 주`} coin={low && { name: low.size.replace(" 동전", ""), mm: COINS[low.size], from: `${low.ai}, ${dayOf(now!.week)} 주`, href: questionLink(low.slug) }} />
+      )} items={list} week={now && `${dayOf(now.week)} 주`} ais={ais} />
 
       <section className="night" id="ai">
         <div className="count">
@@ -48,29 +49,11 @@ export default async function Home() {
             <Source when={`${weekLabel(all.from)}부터 ${all.weeks}주 동안 받은 선크림 답 ${all.answers}편`} />
           </div>
         </div>
-        <div className="ais">
-        <table>
-          <caption>{loud.ai}는 ‘충분히 바르세요’가 {loud.vague}편, 얼마인지는 {loud.doses}편</caption>
-          <thead>
-            <tr>
-              <th scope="col">{all.weeks}주 합계</th>
-              <th scope="col">답</th>
-              <th scope="col">‘충분히’만</th>
-              <th scope="col">얼마인지</th>
-            </tr>
-          </thead>
-          <tbody>
-            {all.ais.map((a) => (
-              <tr key={a.ai}>
-                <th scope="row">{a.ai}</th>
-                <td>{a.answers}편</td>
-                <td>{a.vague}편</td>
-                <td>{a.doses}편</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Source when={`${dayOf(all.from)} 주부터 ${dayOf(all.to)} 주까지 더한 수`} />
+        <div className="said-faces" id="faces">
+          <h3>AI {ais.length}곳이 말한 만큼만 바른 얼굴</h3>
+          <p className="lead">{loud.ai}는 답 {loud.answers}편 가운데 {loud.vague}편에서 ‘충분히 바르세요’라고 했고, 얼마인지 말한 답은 {loud.doses}편입니다.</p>
+          <Faces ais={ais} />
+          <Source when={`${dayOf(all.from)} 주부터 ${dayOf(all.to)} 주까지 AI마다 가장 최근에 말한 크기. 얼굴과 SPF 50은 여기서 계산`} />
         </div>
         <div className="quotes">
           <h3>‘충분히’라고만 한 {all.vague.length}편</h3>

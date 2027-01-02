@@ -1,5 +1,6 @@
 // 세어 둔 주(src/data/weeks.json)에 그 뒤에 나온 새 주를 더해 센다.
 import weeks from "../data/weeks.json" with { type: "json" };
+import { partSaid } from "./dose.ts";
 import type { saidIn } from "./read.ts";
 
 type Read = ReturnType<typeof saidIn>;
@@ -42,6 +43,7 @@ export function countAll(fresh: Row[] = []) {
     label: flat("label"),
     less: flat("less"),
     sizes: [...sizes].sort((a, b) => b[1] - a[1]),
-    ais: [...ais].map(([ai, n]) => ({ ai, ...n })).sort((a, b) => b.vague - a.vague || a.ai.localeCompare(b.ai, "ko")),
+    // last = 그 AI가 가장 최근에 말한, 얼굴에 바를 수 있는 크기. 말한 적이 없으면 undefined
+    ais: [...ais].map(([ai, n]) => ({ ai, ...n, last: doses.find((d) => d.ai === ai && partSaid(d.size)) })).sort((a, b) => b.vague - a.vague || a.ai.localeCompare(b.ai, "ko")),
   };
 }

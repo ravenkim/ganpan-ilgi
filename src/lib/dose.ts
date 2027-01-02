@@ -11,6 +11,8 @@ export const fullGram = (face: Face) => (FACE_CM2[face] * TEST_MG) / 1000;
 
 /** 화면에 짠 크림의 지름(mm)이 필요한 양의 몇 배인지. 같은 두께로 짰다고 보고 넓이로 견준다. */
 export const partOf = (mm: number) => (mm / COIN_MM) ** 2;
+/** AI가 말한 크기가 정량의 몇 배인지. 손가락 마디처럼 사람마다 다른 말은 셈하지 않는다(0) */
+export const partSaid = (size: string) => (size === "1㎠에 2mg" ? 1 : COINS[size] ? partOf(COINS[size]) : 0);
 export const mmOf = (part: number) => COIN_MM * Math.sqrt(part);
 
 /** 지름 mm로 몇 번 짜야 동전 하나 넓이가 되는지 */
