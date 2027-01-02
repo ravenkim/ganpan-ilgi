@@ -49,9 +49,11 @@ async function request(key: string, week: string): Promise<unknown> {
   } catch {
     throw new GenRankError("unavailable");
   }
-  // 캐시에서 나온 응답의 한도 헤더는 옛날 값이라 읽지 않는다
+  // 캐시에서 나온 응답은 부른 것이 아니다. 한도 헤더도 옛날 값이라 읽지 않고, 센 것은 돌려준다.
+  // 세어 두면 분당 10건인 일요일에 새로 뜬 서버가 이번 주 9건 뒤에 지난주 답을 못 꺼낸다
   const sentAt = Date.parse(res.headers.get("date") ?? "");
-  if (!(Date.now() - sentAt > 60_000)) limiter.note(res.status, res.headers, Date.now());
+  if (Date.now() - sentAt > 60_000) limiter.giveBack();
+  else limiter.note(res.status, res.headers, Date.now());
   if (res.ok) return res.json();
   const code: string = await res.json().then((body) => body.code, () => "");
   const retry = Number(res.headers.get("retry-after")) || 0;

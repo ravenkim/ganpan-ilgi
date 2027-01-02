@@ -31,6 +31,11 @@ export class Limiter {
     return 0;
   }
 
+  /** 저장된 응답이 나와 실제로는 부르지 않았을 때 센 것을 돌려준다. */
+  giveBack(): void {
+    this.calls.pop();
+  }
+
   /** 응답 상태와 헤더를 읽어 다음 호출이 가능한 시각을 정한다. */
   note(status: number, headers: Headers, now: number): void {
     const number = (name: string) => {

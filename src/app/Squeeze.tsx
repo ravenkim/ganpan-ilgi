@@ -220,7 +220,7 @@ export function Squeeze({ title, intro, item, received, items = [], week = "이�
           skin.over && whole ? (
             <a key="alarm" className="main wide" href="#alarm">내일 아침 알림 받기</a>
           ) : (
-            <button key="rub" type="button" className="main wide" disabled={self && !skin.over} onClick={() => (thin ? fill() : skin.over ? setThin(true) : setSelf(true))}>
+            <button key="rub" type="button" className="main wide" disabled={self && !skin.over} onClick={() => (setSent(""), thin ? fill() : skin.over ? setThin(true) : setSelf(true))}>
               {thin ? "동전만큼 더 짜서 바르기" : skin.over ? "얼굴 전체에 얇게 펴 보기" : "저절로 바르기"}
             </button>
           )

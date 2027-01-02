@@ -22,6 +22,10 @@ test("분당 한도: 넘기 전에 멈추고, 일요일(KST)에는 10건으로 �
   const onSunday = new Limiter(20);
   for (let i = 0; i < 10; i++) assert.equal(onSunday.take(sunday), 0);
   assert.ok(onSunday.take(sunday) > 0);
+  // 저장된 응답이 나온 것은 부른 횟수에서 빠진다
+  for (let i = 0; i < 8; i++) onSunday.giveBack();
+  for (let i = 0; i < 8; i++) assert.equal(onSunday.take(sunday), 0);
+  assert.ok(onSunday.take(sunday) > 0);
 
   const refused = new Limiter();
   refused.note(429, headers({ "retry-after": "30" }), monday);
